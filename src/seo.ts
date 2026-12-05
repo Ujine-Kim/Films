@@ -151,7 +151,8 @@ export function filmMeta(req: Request, film: Film): PageMeta {
       duration: `PT${film.duration}M`,
       genre,
       director: { '@type': 'Person', name: director.nameEn, alternateName: director.nameRu },
-      offers: [
+      // No offers while the film isn't on sale
+      offers: film.comingSoon ? undefined : [
         { '@type': 'Offer', name: ru ? 'Аренда' : 'Rent', price: film.rentPriceRub.toFixed(2), priceCurrency: 'RUB', availability: 'https://schema.org/InStock', url },
         { '@type': 'Offer', name: ru ? 'Покупка' : 'Buy', price: film.buyPriceRub.toFixed(2), priceCurrency: 'RUB', availability: 'https://schema.org/InStock', url },
       ],

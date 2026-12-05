@@ -75,6 +75,10 @@ router.post('/checkout', requireAuth, checkoutLimit, async (req: Request, res: R
     res.status(404).json({ error: 'Film not found' });
     return;
   }
+  if (film.comingSoon) {
+    res.status(409).json({ error: 'This film is not available yet' });
+    return;
+  }
   if (!isYooKassaConfigured()) {
     res.status(503).json({ error: 'Payments are not configured' });
     return;

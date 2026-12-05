@@ -413,6 +413,13 @@
     .footer-links { display:flex; gap:28px; flex-wrap:wrap; justify-content:center; }
     .footer-links a { font-size:13px; letter-spacing:0.12em; color:rgba(245,240,232,0.4); text-decoration:none; transition:color 0.3s; }
     .footer-links a:hover { color:var(--paper); }
+
+    /* Coming soon */
+    .price-tag.price-soon { color: var(--accent); border-color: rgba(232,201,122,0.55); }
+    .hero-soon { display:inline-flex; align-items:center; gap:10px; font-size:14px; font-weight:500; letter-spacing:0.25em; text-transform:uppercase; color:var(--accent); border:1px solid rgba(232,201,122,0.5); padding:10px 16px; }
+    .hero-soon::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--accent); }
+    .soon-block { text-align:center; max-width:560px; margin:0 auto; }
+    .soon-title { font-family:'Cormorant Garamond',serif; font-size:44px; font-weight:300; line-height:1.15; color:var(--paper); margin:10px 0 18px; }
   </style>
   <script>
     // Motion setup before first paint (see /motion.js): hide what will be animated,
@@ -753,7 +760,9 @@
           <p class="hero-film-label">${genre} · ${film.year} · ${film.duration}${isRu ? ' мин' : ' min'}</p>
           <h1 class="hero-film-title"><em>${title}</em></h1>
           <p class="hero-film-desc">${tagline}</p>
-          <div class="hero-btns">${watchBtn}${trailerBtn}</div>`;
+          <div class="hero-btns">${film.comingSoon
+            ? `<span class="hero-soon">${isRu ? 'Скоро' : 'Coming soon'}</span>`
+            : watchBtn + trailerBtn}</div>`;
       };
 
       const el = document.getElementById('heroContent');
@@ -851,7 +860,16 @@
       const priceEl = document.getElementById('priceSection');
       const owned = userAccess && userAccess.hasAccess && userAccess.type === 'buy';
       const renting = userAccess && userAccess.hasAccess && userAccess.type === 'rent';
-      if (owned || f.buyPriceRub == null) {
+      if (f.comingSoon) {
+        priceEl.style.display = '';
+        priceEl.innerHTML = `<div class="soon-block reveal">
+            <p class="price-label">${isRu ? 'Скоро' : 'Coming soon'}</p>
+            <p class="soon-title">${isRu ? 'Онлайн-премьера готовится' : 'Online premiere in preparation'}</p>
+            <p class="price-desc">${isRu
+              ? 'Фильм пока нельзя купить или взять в аренду — он появится на сайте после премьеры.'
+              : 'The film can’t be bought or rented yet — it will be available here after the premiere.'}</p>
+          </div>`;
+      } else if (owned || f.buyPriceRub == null) {
         priceEl.style.display = 'none';
       } else {
         const hours = f.rentHours || 48;
@@ -1266,7 +1284,9 @@
         film.buyPriceRub = data.buyPriceRub;
         film.rentPriceRub = data.rentPriceRub;
         film.rentHours = data.rentHours;
+        film.comingSoon = !!data.comingSoon;
         renderBelow();
+        if (film.comingSoon) updateHeroContent(false);
       } catch {}
     }
 

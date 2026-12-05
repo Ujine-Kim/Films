@@ -139,7 +139,7 @@
         browse: 'Browse films', other: 'Other films', from: 'from {p} ₽',
         signInText: 'Sign in with the email you used for payment to see the films you bought or rented.',
         signIn: 'Sign in', error: 'Could not load your films. Refresh the page or try again later.',
-        min: 'min', d: 'd', h: 'h', m: 'min',
+        min: 'min', d: 'd', h: 'h', m: 'min', soon: 'Coming soon', more: 'Details',
       },
       ru: {
         signedInAs: 'Вы вошли как', signOut: 'Выйти', watch: 'Смотреть', details: 'Арендовать или купить',
@@ -149,7 +149,7 @@
         browse: 'Смотреть фильмы', other: 'Другие фильмы', from: 'от {p} ₽',
         signInText: 'Войдите по email, который указывали при оплате, — здесь появятся купленные и арендованные фильмы.',
         signIn: 'Войти', error: 'Не удалось загрузить ваши фильмы. Обновите страницу или попробуйте позже.',
-        min: 'мин', d: 'д', h: 'ч', m: 'мин',
+        min: 'мин', d: 'д', h: 'ч', m: 'мин', soon: 'Скоро', more: 'Подробнее',
       },
     };
     const t = (key, vars = {}) => T[lang][key].replace(/\{(\w+)\}/g, (_, k) => vars[k]);
@@ -217,8 +217,8 @@
         <div class="card-body">
           <h2 class="card-title">${esc(title)}</h2>
           <p class="card-meta">${esc(genre)} · ${film.year} · ${film.duration} ${t('min')}</p>
-          ${access ? statusHtml(access) : `<p class="card-status">${t('from', { p: Math.min(film.rentPriceRub, film.buyPriceRub) })}</p>`}
-          <span class="watch${active ? '' : ' ghost'}">${active ? t('watch') + ' →' : t('details')}</span>
+          ${access ? statusHtml(access) : `<p class="card-status${film.comingSoon ? ' soon' : ''}">${film.comingSoon ? t('soon') : t('from', { p: Math.min(film.rentPriceRub, film.buyPriceRub) })}</p>`}
+          <span class="watch${active ? '' : ' ghost'}">${active ? t('watch') + ' →' : (film.comingSoon ? t('more') : t('details'))}</span>
         </div>
       </a>`;
     }

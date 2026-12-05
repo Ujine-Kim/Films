@@ -17,6 +17,7 @@ export interface Film {
   rentPriceRub: number; // RUB, charged via YooKassa
   rentHours: number;    // how long a rental stays open
   buyPriceRub: number;  // RUB
+  comingSoon?: boolean; // shown on the site, but not for sale yet
   trailerFile: string; // filename in /videos/
   filmFile: string;    // filename in /videos/
 }
@@ -58,6 +59,7 @@ export const films: Film[] = [
     synopsis: "A husband and wife embark on a journey across Iran searching for their missing son — a road film about loss, hope, and the distances between people.",
     synopsisRu: "Муж и жена отправляются в путешествие по Ирану в поисках пропавшего сына — роуд-муви о потере, надежде и расстояниях между людьми.",
     poster: "/images/posters/the-drift.jpg",
+    comingSoon: true,
     accentColor: "#c47a4a",
     awards: [],
     rentPriceRub: 199,

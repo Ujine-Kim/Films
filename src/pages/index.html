@@ -882,6 +882,11 @@
     .footer-links { display:flex; gap:28px; flex-wrap:wrap; justify-content:center; }
     .footer-links a { font-size:13px; letter-spacing:0.12em; color:rgba(245,240,232,0.4); text-decoration:none; transition:color 0.3s; }
     .footer-links a:hover { color:var(--paper); }
+
+    /* Coming soon */
+    .price-tag.price-soon { color: var(--accent); border-color: rgba(232,201,122,0.55); }
+    .hero-soon { display:inline-flex; align-items:center; gap:10px; font-size:14px; font-weight:500; letter-spacing:0.25em; text-transform:uppercase; color:var(--accent); border:1px solid rgba(232,201,122,0.5); padding:10px 16px; }
+    .hero-soon::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--accent); }
   </style>
   <script>
     // Motion setup before first paint (see /motion.js): hide what will be animated,
@@ -1110,8 +1115,9 @@
         <h1 class="hero-film-title"><em>${title}</em></h1>
         <p class="hero-film-desc">${tagline}</p>
         <div class="hero-btns">
+          ${f.comingSoon ? `<span class="hero-soon">${isRu ? 'Скоро' : 'Coming soon'}</span>` : ''}
           <a href="${f.filmUrl || '/film/' + f.slug}" class="hero-film-link">
-            <span>${watchLabel}</span>
+            <span>${f.comingSoon ? (isRu ? 'Подробнее' : 'Details') : watchLabel}</span>
             <div class="hero-film-link-line"></div>
           </a>
           ${trailerBtn}
@@ -1237,14 +1243,18 @@
         const rub = v => `${Number(v).toLocaleString('ru-RU')} ₽`;
         const rentLabel = f.rentPriceRub == null ? '' : (currentLang === 'ru' ? `Аренда ${rub(f.rentPriceRub)}` : `Rent ${rub(f.rentPriceRub)}`);
         const buyLabel = f.buyPriceRub == null ? '' : (currentLang === 'ru' ? `Купить ${rub(f.buyPriceRub)}` : `Buy ${rub(f.buyPriceRub)}`);
-        const watchLabel = currentLang === 'ru' ? 'Смотреть' : 'Watch film';
+        const watchLabel = f.comingSoon
+          ? (currentLang === 'ru' ? 'Подробнее' : 'Details')
+          : (currentLang === 'ru' ? 'Смотреть' : 'Watch film');
+        const soonTag = f.comingSoon ? `<div class="film-card-price"><span class="price-tag price-soon">${currentLang === 'ru' ? 'Скоро' : 'Coming soon'}</span></div>` : '';
 
         return `
           <a href="/film/${f.slug}" class="film-card reveal">
             <div class="film-card-bg" style="background: ${f.poster};"></div>
             <div class="film-card-grain"></div>
             <div class="film-card-overlay"></div>
-            ${rentLabel || buyLabel ? `<div class="film-card-price">
+            ${soonTag}
+            ${!f.comingSoon && (rentLabel || buyLabel) ? `<div class="film-card-price">
               ${rentLabel ? `<span class="price-tag">${rentLabel}</span>` : ''}
               ${buyLabel ? `<span class="price-tag">${buyLabel}</span>` : ''}
             </div>` : ''}
@@ -1471,9 +1481,10 @@
       .then(serverFilms => {
         for (const sf of serverFilms) {
           const f = films.find(x => x.slug === sf.slug);
-          if (f) { f.rentPriceRub = sf.rentPriceRub; f.buyPriceRub = sf.buyPriceRub; }
+          if (f) { f.rentPriceRub = sf.rentPriceRub; f.buyPriceRub = sf.buyPriceRub; f.comingSoon = !!sf.comingSoon; }
         }
         renderFilms();
+        if (films[heroIndex].comingSoon) updateHeroContent(false);
       })
       .catch(() => {});
   </script>

@@ -220,7 +220,9 @@
       document.querySelectorAll('.rent-hours').forEach(el => { el.textContent = films[0].rentHours; });
       const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       const table = (ru) => `<tr><th>${ru ? 'Фильм' : 'Film'}</th><th>${ru ? 'Аренда' : 'Rent'}</th><th>${ru ? 'Покупка' : 'Buy'}</th></tr>` +
-        films.map(f => `<tr><td>${esc(ru ? f.titleRu : f.title)}</td><td>${f.rentPriceRub} ₽ / ${f.rentHours} ${ru ? 'ч' : 'h'}</td><td>${f.buyPriceRub} ₽</td></tr>`).join('');
+        films.map(f => f.comingSoon
+          ? `<tr><td>${esc(ru ? f.titleRu : f.title)}</td><td colspan="2">${ru ? 'Скоро — пока не продаётся' : 'Coming soon — not on sale yet'}</td></tr>`
+          : `<tr><td>${esc(ru ? f.titleRu : f.title)}</td><td>${f.rentPriceRub} ₽ / ${f.rentHours} ${ru ? 'ч' : 'h'}</td><td>${f.buyPriceRub} ₽</td></tr>`).join('');
       document.getElementById('pricesRu').innerHTML = table(true);
       document.getElementById('pricesEn').innerHTML = table(false);
     }).catch(() => {});
