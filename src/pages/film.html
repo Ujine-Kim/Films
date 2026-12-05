@@ -173,6 +173,7 @@
       position:relative; overflow:hidden;
     }
     .bonus-card:hover { border-color:rgba(232,201,122,0.25); background:rgba(245,240,232,0.02); }
+    .bonus-card-wip, .bonus-card-wip:hover { cursor:default; border-style:dashed; border-color:rgba(245,240,232,0.12); background:none; }
     .bonus-card-type {
       font-size:14px; font-weight:500; letter-spacing:0.25em; text-transform:uppercase;
       color:var(--dust); margin-bottom:12px; display:flex; align-items:center; gap:8px;
@@ -568,7 +569,7 @@
   <!-- Details (metadata only, no synopsis) -->
   <section class="film-details" id="filmDetails"></section>
 
-  <!-- Bonus materials (visible only if purchased) -->
+  <!-- Bonus materials: items for buyers, or an "in progress" placeholder for everyone -->
   <section class="bonus-section" id="bonusSection" style="display:none"></section>
   <div class="bonus-text-viewer" id="bonusTextViewer">
     <button class="bonus-text-close" onclick="closeBonusText()" data-en="← BACK" data-ru="← НАЗАД">← BACK</button>
@@ -606,11 +607,7 @@
         ],
         filmUrl: "", trailerUrl: "",
         // prices come from /api/films (single source: src/data/films.ts)
-        bonus: [
-          { type: 'video', titleEn: 'Behind the Scenes', titleRu: 'Как снимался фильм', descEn: 'A look at the making of The Lyrics.', descRu: 'Взгляд на создание фильма «Стих».', src: '/api/video/the-lyrics/trailer' },
-          { type: 'text', titleEn: "Director's Statement", titleRu: 'Слово режиссёра', descEn: 'Armenak on the inspiration behind the film.', descRu: 'Арменак о вдохновении фильма.', contentEn: 'The Lyrics began as a feeling — a melody I could not get out of my head. I wanted to explore how love transforms through time, how it echoes across dimensions. Every frame is a verse, every cut a pause between breaths.', contentRu: '«Стих» начался как ощущение — мелодия, которая не выходила из головы. Я хотел исследовать, как любовь трансформируется во времени, как она отражается в разных измерениях. Каждый кадр — это строка, каждый монтажный переход — пауза между вдохами.' },
-          { type: 'file', titleEn: 'Original Screenplay', titleRu: 'Оригинальный сценарий', descEn: 'Download the screenplay (PDF).', descRu: 'Скачать сценарий (PDF).', fileUrl: '/files/the-lyrics-screenplay.pdf' }
-        ]
+        bonus: [], // add items here when they're ready: { type:'video'|'text'|'file', titleEn, titleRu, descEn, descRu, src|contentEn/contentRu|fileUrl }
       },
       {
         slug: "the-drift",
@@ -631,10 +628,7 @@
         videoPreview: "/video/drift-trailer.mp4",
         filmUrl: "", trailerUrl: "",
         // prices come from /api/films (single source: src/data/films.ts)
-        bonus: [
-          { type: 'video', titleEn: 'Trailer Breakdown', titleRu: 'Разбор трейлера', descEn: 'Frame-by-frame analysis of the trailer.', descRu: 'Покадровый анализ трейлера.', src: '/api/video/the-drift/trailer' },
-          { type: 'text', titleEn: "Director's Notes", titleRu: 'Заметки режиссёра', descEn: 'Personal notes from the journey.', descRu: 'Личные заметки из путешествия.', contentEn: 'We spent three weeks driving through Iran, following a route that no longer exists on any map. The landscape became a character — vast, indifferent, beautiful. Every person we met carried a story larger than our film.', contentRu: 'Мы провели три недели в пути по Ирану, следуя маршруту, которого нет ни на одной карте. Пейзаж стал персонажем — огромным, безразличным, прекрасным. Каждый встреченный человек нёс историю больше нашего фильма.' }
-        ]
+        bonus: [], // add items here when they're ready: { type:'video'|'text'|'file', titleEn, titleRu, descEn, descRu, src|contentEn/contentRu|fileUrl }
       }
     ];
 
@@ -977,12 +971,29 @@
     function renderBonus() {
       const hasPurchased = userAccess && userAccess.hasAccess;
       const bonusEl = document.getElementById('bonusSection');
-      if (!hasPurchased || !film.bonus || film.bonus.length === 0) {
+      const isRu = currentLang === 'ru';
+      const label = isRu ? 'ДОП. МАТЕРИАЛЫ' : 'BONUS MATERIALS';
+
+      // Nothing ready yet: a "work in progress" placeholder for everyone
+      if (!film.bonus || film.bonus.length === 0) {
+        bonusEl.style.display = '';
+        bonusEl.innerHTML = `
+          <p class="bonus-label reveal">${label}</p>
+          <div class="bonus-grid">
+            <div class="bonus-card bonus-card-wip reveal">
+              <p class="bonus-card-type">${isRu ? 'В РАБОТЕ' : 'IN PROGRESS'}</p>
+              <p class="bonus-card-title">${isRu ? 'Скоро здесь' : 'Coming soon'}</p>
+              <p class="bonus-card-desc">${isRu
+                ? 'Мы готовим дополнительные материалы о фильме. Они появятся здесь и будут доступны всем, кто купил фильм.'
+                : 'We are preparing bonus materials about the film. They will appear here for everyone who bought it.'}</p>
+            </div>
+          </div>`;
+        return;
+      }
+      if (!hasPurchased) {
         bonusEl.style.display = 'none';
         return;
       }
-      const isRu = currentLang === 'ru';
-      const label = isRu ? 'ДОП. МАТЕРИАЛЫ' : 'BONUS MATERIALS';
 
       bonusEl.style.display = '';
       bonusEl.innerHTML = `
