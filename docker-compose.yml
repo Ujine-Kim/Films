@@ -26,6 +26,11 @@ services:
       DATABASE_URL: postgres://armenak:${DB_PASSWORD:-armenak_secret_change_me}@db:5432/armenak_films
       JWT_SECRET: ${JWT_SECRET:-change-me-to-random-string-32-chars}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
+      PUBLIC_URL: ${PUBLIC_URL:-https://phenomenonfilms.art}
+      YOOKASSA_SHOP_ID: ${YOOKASSA_SHOP_ID:-}
+      YOOKASSA_SECRET_KEY: ${YOOKASSA_SECRET_KEY:-}
+      YOOKASSA_RECEIPTS: ${YOOKASSA_RECEIPTS:-false}
+      YOOKASSA_VAT_CODE: ${YOOKASSA_VAT_CODE:-1}
     volumes:
       - ./videos:/app/videos
 

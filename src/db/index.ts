@@ -28,6 +28,21 @@ export async function initDB() {
       expires_at TIMESTAMP,
       created_at TIMESTAMP DEFAULT NOW()
     );
+    CREATE TABLE IF NOT EXISTS orders (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      film_slug VARCHAR(100) NOT NULL,
+      type VARCHAR(10) NOT NULL CHECK (type IN ('rent', 'buy')),
+      amount NUMERIC(10, 2) NOT NULL,
+      currency VARCHAR(3) NOT NULL DEFAULT 'RUB',
+      status VARCHAR(20) NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'paid', 'canceled')),
+      provider VARCHAR(20) NOT NULL DEFAULT 'yookassa',
+      provider_payment_id VARCHAR(100) UNIQUE,
+      created_at TIMESTAMP DEFAULT NOW(),
+      paid_at TIMESTAMP
+    );
+    ALTER TABLE purchases ADD COLUMN IF NOT EXISTS order_id INTEGER UNIQUE REFERENCES orders(id);
   `);
   console.log('Database tables ready');
 }
@@ -77,17 +92,82 @@ export async function verifyCode(email: string, code: string) {
   return false;
 }
 
-export async function createPurchase(userId: number, filmSlug: string, type: 'rent' | 'buy') {
-  const expiresAt = type === 'rent'
-    ? new Date(Date.now() + 48 * 60 * 60 * 1000)
-    : null;
+// ── Orders ──
+// A purchase (= access to a film) is created only from a paid order.
+
+export interface Order {
+  id: number;
+  user_id: number;
+  film_slug: string;
+  type: 'rent' | 'buy';
+  amount: string; // NUMERIC comes back as string, e.g. "499.00"
+  currency: string;
+  status: 'pending' | 'paid' | 'canceled';
+  provider_payment_id: string | null;
+  created_at: Date;
+  paid_at: Date | null;
+}
+
+export async function createOrder(
+  userId: number, filmSlug: string, type: 'rent' | 'buy', amount: number, currency = 'RUB'
+): Promise<Order> {
   const { rows } = await pool.query(
-    `INSERT INTO purchases (user_id, film_slug, type, expires_at)
-     VALUES ($1, $2, $3, $4)
-     RETURNING id, film_slug, type, expires_at, created_at`,
-    [userId, filmSlug, type, expiresAt]
+    `INSERT INTO orders (user_id, film_slug, type, amount, currency)
+     VALUES ($1, $2, $3, $4, $5) RETURNING *`,
+    [userId, filmSlug, type, amount.toFixed(2), currency]
   );
   return rows[0];
+}
+
+export async function setOrderPaymentId(orderId: number, paymentId: string) {
+  await pool.query('UPDATE orders SET provider_payment_id = $2 WHERE id = $1', [orderId, paymentId]);
+}
+
+export async function getOrder(orderId: number): Promise<Order | null> {
+  const { rows } = await pool.query('SELECT * FROM orders WHERE id = $1', [orderId]);
+  return rows[0] || null;
+}
+
+/**
+ * Marks the order paid and grants access in one transaction.
+ * Safe to call repeatedly (duplicate webhooks, polling): access is granted once.
+ * Returns true if this call is the one that granted access.
+ */
+export async function markOrderPaid(orderId: number, rentHours: number): Promise<boolean> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { rows } = await client.query(
+      `UPDATE orders SET status = 'paid', paid_at = NOW()
+       WHERE id = $1 AND status <> 'paid' RETURNING *`,
+      [orderId]
+    );
+    const order: Order | undefined = rows[0];
+    if (order) {
+      const expiresAt = order.type === 'rent'
+        ? new Date(Date.now() + rentHours * 60 * 60 * 1000)
+        : null;
+      await client.query(
+        `INSERT INTO purchases (user_id, film_slug, type, expires_at, order_id)
+         VALUES ($1, $2, $3, $4, $5) ON CONFLICT (order_id) DO NOTHING`,
+        [order.user_id, order.film_slug, order.type, expiresAt, order.id]
+      );
+    }
+    await client.query('COMMIT');
+    return !!order;
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+export async function markOrderCanceled(orderId: number) {
+  await pool.query(
+    `UPDATE orders SET status = 'canceled' WHERE id = $1 AND status = 'pending'`,
+    [orderId]
+  );
 }
 
 export async function getUserPurchases(userId: number) {

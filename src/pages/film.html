@@ -542,7 +542,7 @@
           "url('/images/posters/the-lyrics-4.png') center/cover no-repeat"
         ],
         filmUrl: "", trailerUrl: "",
-        rentPrice: 3.99, buyPrice: 9.99,
+        // prices come from /api/films (single source: src/data/films.ts)
         bonus: [
           { type: 'video', titleEn: 'Behind the Scenes', titleRu: 'Как снимался фильм', descEn: 'A look at the making of The Lyrics.', descRu: 'Взгляд на создание фильма «Стих».', src: '/api/video/the-lyrics/trailer' },
           { type: 'text', titleEn: "Director's Statement", titleRu: 'Слово режиссёра', descEn: 'Armenak on the inspiration behind the film.', descRu: 'Арменак о вдохновении фильма.', contentEn: 'The Lyrics began as a feeling — a melody I could not get out of my head. I wanted to explore how love transforms through time, how it echoes across dimensions. Every frame is a verse, every cut a pause between breaths.', contentRu: '«Стих» начался как ощущение — мелодия, которая не выходила из головы. Я хотел исследовать, как любовь трансформируется во времени, как она отражается в разных измерениях. Каждый кадр — это строка, каждый монтажный переход — пауза между вдохами.' },
@@ -566,7 +566,7 @@
         ],
         videoPreview: "/video/drift-trailer.mp4",
         filmUrl: "", trailerUrl: "",
-        rentPrice: 3.99, buyPrice: 9.99,
+        // prices come from /api/films (single source: src/data/films.ts)
         bonus: [
           { type: 'video', titleEn: 'Trailer Breakdown', titleRu: 'Разбор трейлера', descEn: 'Frame-by-frame analysis of the trailer.', descRu: 'Покадровый анализ трейлера.', src: '/api/video/the-drift/trailer' },
           { type: 'text', titleEn: "Director's Notes", titleRu: 'Заметки режиссёра', descEn: 'Personal notes from the journey.', descRu: 'Личные заметки из путешествия.', contentEn: 'We spent three weeks driving through Iran, following a route that no longer exists on any map. The landscape became a character — vast, indifferent, beautiful. Every person we met carried a story larger than our film.', contentRu: 'Мы провели три недели в пути по Ирану, следуя маршруту, которого нет ни на одной карте. Пейзаж стал персонажем — огромным, безразличным, прекрасным. Каждый встреченный человек нёс историю больше нашего фильма.' }
@@ -705,23 +705,26 @@
              <span>${trailerLabel}</span>
            </a>`;
 
-      const watchBtn = (userAccess && userAccess.hasAccess)
-        ? `<a href="#" class="hero-film-link" onclick="openPlayer('/api/video/${film.slug}/film'); return false;">
-             <span>${watchLabel}</span>
-             <div class="hero-film-link-line"></div>
-           </a>`
-        : '';
-
-      const html = `
-        <p class="hero-film-label">${genre} · ${film.year} · ${film.duration}${isRu ? ' мин' : ' min'}</p>
-        <h1 class="hero-film-title"><em>${title}</em></h1>
-        <p class="hero-film-desc">${tagline}</p>
-        <div class="hero-btns">${watchBtn}${trailerBtn}</div>`;
+      // Built when applied, not when scheduled: access can change during the
+      // fade-out (e.g. a payment confirmed right after returning from YooKassa).
+      const buildHtml = () => {
+        const watchBtn = (userAccess && userAccess.hasAccess)
+          ? `<a href="#" class="hero-film-link" onclick="openPlayer('/api/video/${film.slug}/film'); return false;">
+               <span>${watchLabel}</span>
+               <div class="hero-film-link-line"></div>
+             </a>`
+          : '';
+        return `
+          <p class="hero-film-label">${genre} · ${film.year} · ${film.duration}${isRu ? ' мин' : ' min'}</p>
+          <h1 class="hero-film-title"><em>${title}</em></h1>
+          <p class="hero-film-desc">${tagline}</p>
+          <div class="hero-btns">${watchBtn}${trailerBtn}</div>`;
+      };
 
       const el = document.getElementById('heroContent');
 
       if (!animate) {
-        el.innerHTML = html;
+        el.innerHTML = buildHtml();
         el.style.transition = '';
         el.style.opacity    = '1';
         el.style.transform  = 'translateY(0)';
@@ -732,7 +735,7 @@
       el.style.opacity    = '0';
       el.style.transform  = 'translateY(10px)';
       setTimeout(() => {
-        el.innerHTML = html;
+        el.innerHTML = buildHtml();
         el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
         el.style.opacity    = '1';
         el.style.transform  = 'translateY(0)';
@@ -810,14 +813,14 @@
 
       // Price section — only buy, hidden if purchased
       const priceEl = document.getElementById('priceSection');
-      if (hasPurchased) {
+      if (hasPurchased || f.buyPriceRub == null) {
         priceEl.style.display = 'none';
       } else {
         priceEl.style.display = '';
         priceEl.innerHTML = `
           <div class="price-option reveal">
             <p class="price-label">${buyLabel}</p>
-            <p class="price-amount">$${f.buyPrice.toFixed(2)}</p>
+            <p class="price-amount">${formatRub(f.buyPriceRub)}</p>
             <p class="price-desc">${buyDesc}</p>
             <button class="price-btn" onclick="handlePurchase('buy')">${buyCta}</button>
           </div>`;
@@ -1187,27 +1190,95 @@
     // ── Purchase ──
     let pendingPurchaseType = null;
 
+    function formatRub(value) {
+      return `${Number(value).toLocaleString('ru-RU')} ₽`;
+    }
+
+    // Prices live on the server (src/data/films.ts) so the page and the charge always match.
+    async function loadPrices() {
+      try {
+        const res = await fetch(`/api/films/${film.slug}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        film.buyPriceRub = data.buyPriceRub;
+        film.rentPriceRub = data.rentPriceRub;
+        renderBelow();
+      } catch {}
+    }
+
+    // Sends the buyer to the YooKassa payment page.
     async function handlePurchase(type) {
       if (!currentUser) {
         pendingPurchaseType = type;
         openAuth();
         return;
       }
+      const isRu = currentLang === 'ru';
+      const btn = document.querySelector('.price-btn');
+      if (btn) btn.disabled = true;
       try {
-        const res = await fetch('/api/purchase', {
+        const res = await fetch('/api/checkout', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ filmSlug: film.slug, type })
         });
+        if (res.status === 409) {
+          await checkAccess();
+          renderBelow();
+          showToast(isRu ? 'Фильм уже доступен' : 'You already have this film');
+          return;
+        }
+        if (res.status === 503) {
+          showToast(isRu ? 'Оплата временно недоступна' : 'Payments are temporarily unavailable');
+          return;
+        }
         if (!res.ok) throw new Error('Failed');
-        await checkAccess();
-        const isRu = currentLang === 'ru';
-        showToast(isRu ? 'Фильм доступен!' : 'Film unlocked!');
-        updateHeroContent(false);
-        renderBelow();
+        const { confirmationUrl } = await res.json();
+        window.location.href = confirmationUrl;
+        return; // keep the button disabled while the payment page loads
       } catch {
-        showToast(currentLang === 'ru' ? 'Ошибка покупки' : 'Purchase failed');
+        showToast(isRu ? 'Не удалось начать оплату' : 'Could not start payment');
       }
+      if (btn) btn.disabled = false;
+    }
+
+    // After paying, YooKassa sends the buyer back to /film/<slug>?order=<id>.
+    // The webhook may arrive a few seconds later, so poll the order status.
+    async function handlePaymentReturn() {
+      const params = new URLSearchParams(location.search);
+      const orderId = params.get('order');
+      if (!orderId || !currentUser) return;
+      params.delete('order');
+      const cleanUrl = location.pathname + (params.toString() ? `?${params}` : '') + location.hash;
+      history.replaceState(null, '', cleanUrl);
+
+      const isRu = currentLang === 'ru';
+      showToast(isRu ? 'Проверяем оплату…' : 'Checking payment…');
+      for (let i = 0; i < 10; i++) {
+        try {
+          const res = await fetch(`/api/checkout/orders/${encodeURIComponent(orderId)}`);
+          if (res.ok) {
+            const order = await res.json();
+            if (order.status === 'paid') {
+              await checkAccess();
+              updateHeroContent(false);
+              renderBelow();
+              showToast(isRu ? 'Оплата прошла — фильм доступен!' : 'Payment received — film unlocked!');
+              return;
+            }
+            if (order.status === 'canceled') {
+              showToast(isRu ? 'Оплата не прошла' : 'Payment was not completed');
+              return;
+            }
+          } else if (res.status === 404) {
+            return;
+          }
+        } catch {}
+        await new Promise(r => setTimeout(r, 2000));
+      }
+      showToast(isRu
+        ? 'Платёж ещё обрабатывается — обновите страницу через минуту'
+        : 'Payment is still processing — refresh in a minute');
     }
 
     function showToast(msg) {
@@ -1325,10 +1396,12 @@
     updateDots();
     renderBelow();
     // First check auth, then render hero (so Watch button shows if purchased)
+    loadPrices();
     checkAuth().then(() => {
       setLang(currentLang);
       updateHeroContent(false);
       updateAuthUI();
+      handlePaymentReturn();
     });
   </script>
 </body>

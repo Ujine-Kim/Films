@@ -7,6 +7,7 @@ import { initDB } from './db';
 import authRoutes from './auth/routes';
 import purchaseRoutes from './purchases/routes';
 import videoRoutes from './video/routes';
+import paymentRoutes from './payments/routes';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -40,6 +41,7 @@ app.get('/film/:slug', (req: Request, res: Response) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/purchase', purchaseRoutes);
 app.use('/api/video', videoRoutes);
+app.use('/api', paymentRoutes); // /api/checkout, /api/payments/yookassa/webhook
 
 app.get('/api/films', (_req: Request, res: Response) => {
   res.json(films);

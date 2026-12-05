@@ -14,8 +14,9 @@ export interface Film {
   poster: string; // gradient + color used as placeholder
   accentColor: string;
   awards: { source: string; quote: string; quoteRu: string }[];
-  rentPrice: number; // USD
-  buyPrice: number;  // USD
+  rentPriceRub: number; // RUB, charged via YooKassa
+  rentHours: number;    // how long a rental stays open
+  buyPriceRub: number;  // RUB
   trailerFile: string; // filename in /videos/
   filmFile: string;    // filename in /videos/
 }
@@ -37,8 +38,9 @@ export const films: Film[] = [
     poster: "/images/posters/the-lyrics.png",
     accentColor: "#c4b08a",
     awards: [],
-    rentPrice: 3.99,
-    buyPrice: 9.99,
+    rentPriceRub: 199, // TODO: set real price
+    rentHours: 48,
+    buyPriceRub: 499, // TODO: set real price
     trailerFile: "the-lyrics-trailer.mp4",
     filmFile: "the-lyrics-full.mp4"
   },
@@ -58,8 +60,9 @@ export const films: Film[] = [
     poster: "/images/posters/the-drift.png",
     accentColor: "#c47a4a",
     awards: [],
-    rentPrice: 3.99,
-    buyPrice: 9.99,
+    rentPriceRub: 199, // TODO: set real price
+    rentHours: 48,
+    buyPriceRub: 499, // TODO: set real price
     trailerFile: "the-drift-trailer.mp4",
     filmFile: "the-drift-full.mp4"
   }

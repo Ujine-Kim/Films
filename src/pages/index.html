@@ -991,9 +991,8 @@
         awardEn: "",
         awardRu: "",
         filmUrl: "/film/the-lyrics",
-        trailerUrl: "",
-        rentPrice: 3.99,
-        buyPrice: 9.99
+        trailerUrl: ""
+        // prices come from /api/films (single source: src/data/films.ts)
       },
       {
         slug: "the-drift",
@@ -1010,9 +1009,8 @@
         awardEn: "",
         awardRu: "",
         filmUrl: "/film/the-drift",
-        trailerUrl: "",
-        rentPrice: 3.99,
-        buyPrice: 9.99
+        trailerUrl: ""
+        // prices come from /api/films (single source: src/data/films.ts)
       }
     ];
 
@@ -1211,8 +1209,9 @@
         const genre = currentLang === 'ru' ? f.genreRu : f.genreEn;
         const tagline = currentLang === 'ru' ? f.taglineRu : f.taglineEn;
         const award = currentLang === 'ru' ? f.awardRu : f.awardEn;
-        const rentLabel = currentLang === 'ru' ? `Аренда $${f.rentPrice}` : `Rent $${f.rentPrice}`;
-        const buyLabel = currentLang === 'ru' ? `Купить $${f.buyPrice}` : `Buy $${f.buyPrice}`;
+        const rub = v => `${Number(v).toLocaleString('ru-RU')} ₽`;
+        const rentLabel = f.rentPriceRub == null ? '' : (currentLang === 'ru' ? `Аренда ${rub(f.rentPriceRub)}` : `Rent ${rub(f.rentPriceRub)}`);
+        const buyLabel = f.buyPriceRub == null ? '' : (currentLang === 'ru' ? `Купить ${rub(f.buyPriceRub)}` : `Buy ${rub(f.buyPriceRub)}`);
         const watchLabel = currentLang === 'ru' ? 'Смотреть' : 'Watch film';
 
         return `
@@ -1220,10 +1219,10 @@
             <div class="film-card-bg" style="background: ${f.poster};"></div>
             <div class="film-card-grain"></div>
             <div class="film-card-overlay"></div>
-            <div class="film-card-price">
-              <span class="price-tag">${rentLabel}</span>
-              <span class="price-tag">${buyLabel}</span>
-            </div>
+            ${rentLabel || buyLabel ? `<div class="film-card-price">
+              ${rentLabel ? `<span class="price-tag">${rentLabel}</span>` : ''}
+              ${buyLabel ? `<span class="price-tag">${buyLabel}</span>` : ''}
+            </div>` : ''}
             ${award ? `<div class="film-card-award">${award}</div>` : ''}
             <div class="film-card-content">
               <p class="film-card-meta">${genre} · ${f.year} · ${f.duration}${currentLang === 'ru' ? ' мин' : ' min'}</p>
@@ -1435,6 +1434,18 @@
     observeReveal();
     setLang(currentLang);
     checkAuth();
+
+    // Prices live on the server (src/data/films.ts) so the cards and the charge always match.
+    fetch('/api/films')
+      .then(r => r.ok ? r.json() : [])
+      .then(serverFilms => {
+        for (const sf of serverFilms) {
+          const f = films.find(x => x.slug === sf.slug);
+          if (f) { f.rentPriceRub = sf.rentPriceRub; f.buyPriceRub = sf.buyPriceRub; }
+        }
+        renderFilms();
+      })
+      .catch(() => {});
   </script>
 </body>
 </html>
