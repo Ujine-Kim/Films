@@ -8,8 +8,10 @@
  * Off with prefers-reduced-motion. Nothing here is needed for the site to work.
  */
 (function () {
+  const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced) return;
+  if (reduced) { root.classList.remove('m-motion', 'm-intro-pending'); return; }
+  window.__motionReady = true;
 
   const finePointer = matchMedia('(pointer: fine)').matches;
   const SPLIT = '[data-split], .hero-film-title, .film-card-title, .section-label, .card-title, main h1, .content h1';
@@ -151,6 +153,7 @@
       <div class="m-intro-skip">${ru ? '[ пропустить ]' : '[ skip ]'}</div>
       <div class="m-intro-bar"></div>`;
     document.body.appendChild(intro);
+    root.classList.remove('m-intro-pending');
     document.documentElement.style.overflow = 'hidden';
 
     // letters of the title rise one by one
@@ -204,6 +207,7 @@
 
   function init() {
     setupIntro();
+    root.classList.remove('m-intro-pending');
     setupLogo();
     scan(document.body);
     mo.observe(document.body, { childList: true, subtree: true, characterData: true });

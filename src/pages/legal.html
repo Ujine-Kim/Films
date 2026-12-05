@@ -66,6 +66,20 @@
       footer { flex-direction:column; gap:16px; padding:40px 24px; text-align:center; }
     }
   </style>
+  <script>
+    // Motion setup before first paint (see /motion.js): hide what will be animated,
+    // so it doesn't flash in its final state first. Undone after 4 s if motion.js fails.
+    (function () {
+      var d = document.documentElement;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      d.classList.add('m-motion');
+      var q = new URLSearchParams(location.search);
+      if (location.pathname === '/' && !location.hash && !q.has('signin') && !q.has('payment')) {
+        try { if (!sessionStorage.getItem('m-intro')) d.classList.add('m-intro-pending'); } catch (e) {}
+      }
+      setTimeout(function () { if (!window.__motionReady) d.classList.remove('m-motion', 'm-intro-pending'); }, 4000);
+    })();
+  </script>
   <link rel="stylesheet" href="/motion.css" />
 </head>
 <body>
