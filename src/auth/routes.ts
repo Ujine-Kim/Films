@@ -1,13 +1,16 @@
 import { Router, Request, Response } from 'express';
 import { sendMagicCode, verifyMagicCode } from './magic-link';
 import { signToken, setAuthCookie, clearAuthCookie, requireAuth } from './middleware';
+import { sendCodeLimits, verifyLimits } from './rate-limit';
 
 const router = Router();
 
-router.post('/send-code', async (req: Request, res: Response) => {
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+router.post('/send-code', ...sendCodeLimits, async (req: Request, res: Response) => {
   const { email } = req.body;
-  if (!email || typeof email !== 'string') {
-    res.status(400).json({ error: 'Email required' });
+  if (!email || typeof email !== 'string' || email.length > 254 || !EMAIL_RE.test(email.trim())) {
+    res.status(400).json({ error: 'Valid email required' });
     return;
   }
   try {
@@ -19,9 +22,9 @@ router.post('/send-code', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/verify', async (req: Request, res: Response) => {
+router.post('/verify', ...verifyLimits, async (req: Request, res: Response) => {
   const { email, code } = req.body;
-  if (!email || !code) {
+  if (typeof email !== 'string' || typeof code !== 'string' || !email || !code) {
     res.status(400).json({ error: 'Email and code required' });
     return;
   }

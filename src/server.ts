@@ -11,6 +11,10 @@ import videoRoutes from './video/routes';
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Behind nginx (one proxy hop): take the client IP from X-Forwarded-For,
+// otherwise every visitor looks like the same IP to the rate limiter.
+app.set('trust proxy', 1);
+
 // Middleware
 app.use(express.json());
 app.use(cookieParser());

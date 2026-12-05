@@ -19,6 +19,7 @@ export async function initDB() {
       expires_at TIMESTAMP NOT NULL,
       used BOOLEAN DEFAULT FALSE
     );
+    ALTER TABLE magic_codes ADD COLUMN IF NOT EXISTS attempts INTEGER NOT NULL DEFAULT 0;
     CREATE TABLE IF NOT EXISTS purchases (
       id SERIAL PRIMARY KEY,
       user_id INTEGER REFERENCES users(id),
@@ -41,8 +42,16 @@ export async function findOrCreateUser(email: string) {
   return rows[0];
 }
 
+export const MAX_CODE_ATTEMPTS = 5;
+
 export async function saveCode(email: string, code: string) {
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+  // Only the newest code is valid: requesting a new one cancels earlier codes,
+  // so repeated requests can't multiply the number of guesses.
+  await pool.query(
+    'UPDATE magic_codes SET used = TRUE WHERE email = $1 AND used = FALSE',
+    [email]
+  );
   await pool.query(
     'INSERT INTO magic_codes (email, code, expires_at) VALUES ($1, $2, $3)',
     [email, code, expiresAt]
@@ -52,10 +61,20 @@ export async function saveCode(email: string, code: string) {
 export async function verifyCode(email: string, code: string) {
   const { rowCount } = await pool.query(
     `UPDATE magic_codes SET used = TRUE
-     WHERE email = $1 AND code = $2 AND used = FALSE AND expires_at > NOW()`,
-    [email, code]
+     WHERE email = $1 AND code = $2 AND used = FALSE AND expires_at > NOW()
+       AND attempts < $3`,
+    [email, code, MAX_CODE_ATTEMPTS]
   );
-  return (rowCount ?? 0) > 0;
+  if ((rowCount ?? 0) > 0) return true;
+
+  // Wrong code: count the failed attempt against the active code.
+  // After MAX_CODE_ATTEMPTS failures the code stops working.
+  await pool.query(
+    `UPDATE magic_codes SET attempts = attempts + 1
+     WHERE email = $1 AND used = FALSE AND expires_at > NOW()`,
+    [email]
+  );
+  return false;
 }
 
 export async function createPurchase(userId: number, filmSlug: string, type: 'rent' | 'buy') {

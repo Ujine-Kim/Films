@@ -1,3 +1,4 @@
+import { randomInt } from 'crypto';
 import { Resend } from 'resend';
 import { findOrCreateUser, saveCode, verifyCode as dbVerifyCode } from '../db';
 
@@ -12,7 +13,7 @@ function getResend() {
 }
 
 function generateCode(): string {
-  return String(Math.floor(100000 + Math.random() * 900000));
+  return String(randomInt(100000, 1000000));
 }
 
 export async function sendMagicCode(email: string): Promise<string> {

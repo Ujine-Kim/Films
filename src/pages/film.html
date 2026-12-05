@@ -1014,12 +1014,15 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email })
         });
+        if (res.status === 429) throw new Error('rate');
         if (!res.ok) throw new Error('Failed');
         document.getElementById('authStepEmail').classList.remove('active');
         document.getElementById('authStepCode').classList.add('active');
-      } catch {
+      } catch (e) {
         const err = document.getElementById('authError');
-        err.textContent = currentLang === 'ru' ? 'Ошибка отправки кода' : 'Failed to send code';
+        err.textContent = e.message === 'rate'
+          ? (currentLang === 'ru' ? 'Слишком много попыток. Попробуйте через 15 минут' : 'Too many attempts. Try again in 15 minutes')
+          : (currentLang === 'ru' ? 'Ошибка отправки кода' : 'Failed to send code');
         err.style.display = 'block';
       }
       btn.disabled = false;
@@ -1037,6 +1040,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, code })
         });
+        if (res.status === 429) throw new Error('rate');
         if (!res.ok) throw new Error('Invalid code');
         const data = await res.json();
         currentUser = data.user;
@@ -1047,9 +1051,11 @@
           await handlePurchase(pendingPurchaseType);
           pendingPurchaseType = null;
         }
-      } catch {
+      } catch (e) {
         const err = document.getElementById('authCodeError');
-        err.textContent = currentLang === 'ru' ? 'Неверный или просроченный код' : 'Invalid or expired code';
+        err.textContent = e.message === 'rate'
+          ? (currentLang === 'ru' ? 'Слишком много попыток. Попробуйте через 15 минут' : 'Too many attempts. Try again in 15 minutes')
+          : (currentLang === 'ru' ? 'Неверный или просроченный код' : 'Invalid or expired code');
         err.style.display = 'block';
       }
       btn.disabled = false;
