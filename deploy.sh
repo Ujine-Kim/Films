@@ -75,6 +75,8 @@ if [ ! -f .env ]; then
   cat > .env << EOF
 DB_PASSWORD=$(openssl rand -hex 16)
 JWT_SECRET=$(openssl rand -hex 32)
+SMTP_USER=info@$DOMAIN
+SMTP_PASS=
 RESEND_API_KEY=
 PUBLIC_URL=https://$DOMAIN
 YOOKASSA_SHOP_ID=
@@ -122,5 +124,5 @@ echo "  Setup complete: http://$DOMAIN"
 echo "============================================"
 echo "Next:"
 echo "  1. Upload films to $APP_DIR/videos/ (names as in src/data/films.ts)"
-echo "  2. Fill RESEND_API_KEY and YOOKASSA_* in $APP_DIR/.env"
+echo "  2. Fill SMTP_PASS (Yandex app password) and YOOKASSA_* in $APP_DIR/.env"
 echo "  3. Apply .env changes: cd $APP_DIR && bash scripts/release.sh \$(git rev-parse HEAD)"

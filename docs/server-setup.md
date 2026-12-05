@@ -71,7 +71,7 @@ scp the-lyrics-trailer.mp4 the-lyrics-full.mp4 the-drift-trailer.mp4 the-drift-f
 ssh root@NEW_IP "nano /opt/armenak-films/.env"
 ```
 
-- `RESEND_API_KEY` — из панели Resend (без него коды входа не отправляются на почту).
+- `SMTP_USER`, `SMTP_PASS` — ящик Яндекс 360 и его пароль приложения (Яндекс ID → Безопасность → Пароли приложений → Почта). Через него зрителям уходят коды входа; без него коды видны только в `docker compose logs app`. Вместо SMTP можно указать `RESEND_API_KEY`.
 - `YOOKASSA_SHOP_ID`, `YOOKASSA_SECRET_KEY` — из кабинета ЮKassa, см. [payments.md](payments.md).
 
 Применить изменения:
