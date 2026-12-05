@@ -38,9 +38,9 @@ export const films: Film[] = [
     poster: "/images/posters/the-lyrics.jpg",
     accentColor: "#c4b08a",
     awards: [],
-    rentPriceRub: 199, // TODO: set real price
+    rentPriceRub: 199,
     rentHours: 48,
-    buyPriceRub: 499, // TODO: set real price
+    buyPriceRub: 499,
     trailerFile: "the-lyrics-trailer.mp4",
     filmFile: "the-lyrics-full.mp4"
   },
@@ -60,9 +60,9 @@ export const films: Film[] = [
     poster: "/images/posters/the-drift.jpg",
     accentColor: "#c47a4a",
     awards: [],
-    rentPriceRub: 199, // TODO: set real price
+    rentPriceRub: 199,
     rentHours: 48,
-    buyPriceRub: 499, // TODO: set real price
+    buyPriceRub: 499,
     trailerFile: "the-drift-trailer.mp4",
     filmFile: "the-drift-full.mp4"
   }
