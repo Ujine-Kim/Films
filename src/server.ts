@@ -8,6 +8,7 @@ import authRoutes from './auth/routes';
 import purchaseRoutes from './purchases/routes';
 import videoRoutes from './video/routes';
 import paymentRoutes from './payments/routes';
+import promoRoutes from './promo/routes';
 import { renderPage, homeMeta, filmMeta, privacyMeta, legalMeta, libraryMeta, robotsTxt, sitemapXml } from './seo';
 
 const app = express();
@@ -64,6 +65,7 @@ app.get('/sitemap.xml', (req: Request, res: Response) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/purchase', purchaseRoutes);
 app.use('/api/video', videoRoutes);
+app.use('/api/promo', promoRoutes);
 app.use('/api', paymentRoutes); // /api/checkout, /api/payments/yookassa/webhook
 
 app.get('/api/films', (_req: Request, res: Response) => {

@@ -94,6 +94,19 @@
       max-width: 1000px;
     }
     .price-grid.single { max-width: 560px; }
+
+    /* Promo code */
+    .promo { max-width:1000px; margin-top:28px; }
+    .promo-toggle { background:none; border:none; padding:0; font-family:'Montserrat',sans-serif; font-size:14px; font-weight:500; letter-spacing:0.2em; text-transform:uppercase; color:var(--dust); cursor:pointer; text-decoration:underline; text-underline-offset:5px; text-decoration-color:rgba(154,144,128,0.4); transition:color 0.3s; }
+    .promo-toggle:hover { color:var(--paper); }
+    .promo-form { display:flex; flex-wrap:wrap; gap:12px; margin-top:18px; max-width:560px; }
+    .promo-form[hidden] { display:none; }
+    .promo-input { flex:1 1 220px; background:transparent; border:1px solid rgba(245,240,232,0.18); padding:16px 18px; color:var(--paper); font-family:'Montserrat',sans-serif; font-size:17px; letter-spacing:0.15em; text-transform:uppercase; outline:none; transition:border-color 0.3s; }
+    .promo-input:focus { border-color:var(--accent); }
+    .promo-input::placeholder { color:rgba(245,240,232,0.25); letter-spacing:0.1em; text-transform:none; }
+    .promo-form .price-btn { width:auto; padding:16px 26px; margin:0; }
+    .promo-msg { flex-basis:100%; font-size:15px; color:#e07a6a; min-height:1em; }
+    .promo-msg.ok { color:var(--accent); }
     .price-note {
       font-size: 16px;
       letter-spacing: 0.12em;
@@ -910,7 +923,9 @@
           </div>`;
 
         priceEl.style.display = '';
-        priceEl.innerHTML = `${note}<div class="price-grid${rentCard ? '' : ' single'}">${rentCard}${buyCard}</div>`;
+        priceEl.innerHTML = `${note}<div class="price-grid${rentCard ? '' : ' single'}">${rentCard}${buyCard}</div>${promoHtml()}`;
+        const promoInput = document.getElementById('promoInput');
+        if (promoInput) promoInput.value = promoState.code;
       }
 
       // Details — metadata only, no synopsis
@@ -1151,6 +1166,10 @@
         if (pendingPurchaseType) {
           await handlePurchase(pendingPurchaseType);
           pendingPurchaseType = null;
+        } else if (promoState.pending) {
+          promoState.pending = false;
+          renderBelow();
+          await redeemPromo();
         }
       } catch (e) {
         const err = document.getElementById('authCodeError');
@@ -1280,6 +1299,90 @@
 
     // ── Purchase ──
     let pendingPurchaseType = null;
+
+    // ── Promo code ──
+    // ?promo=CODE in a link opens the field with the code filled in.
+    const promoState = { open: false, code: '', pending: false };
+    (function () {
+      const fromUrl = new URLSearchParams(location.search).get('promo');
+      if (fromUrl) { promoState.open = true; promoState.code = fromUrl.toUpperCase().slice(0, 32); }
+    })();
+
+    function promoHtml() {
+      const isRu = currentLang === 'ru';
+      return `<div class="promo">
+        <button class="promo-toggle" type="button" onclick="togglePromo()">${isRu ? 'Есть промокод?' : 'Have a promo code?'}</button>
+        <form class="promo-form" id="promoForm" onsubmit="redeemPromo(event)" ${promoState.open ? '' : 'hidden'}>
+          <input class="promo-input" id="promoInput" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                 maxlength="32" placeholder="${isRu ? 'Введите промокод' : 'Enter promo code'}"
+                 oninput="promoState.code = this.value" />
+          <button class="price-btn price-btn-outline" type="submit" id="promoBtn">${isRu ? 'Активировать' : 'Redeem'}</button>
+          <p class="promo-msg" id="promoMsg"></p>
+        </form>
+      </div>`;
+    }
+
+    function togglePromo() {
+      promoState.open = !promoState.open;
+      const form = document.getElementById('promoForm');
+      form.hidden = !promoState.open;
+      if (promoState.open) document.getElementById('promoInput').focus();
+    }
+
+    async function redeemPromo(e) {
+      if (e) e.preventDefault();
+      const isRu = currentLang === 'ru';
+      const msg = document.getElementById('promoMsg');
+      const code = promoState.code.trim();
+      if (!code) return;
+      if (!currentUser) {
+        promoState.pending = true; // continue right after sign-in
+        openAuth();
+        return;
+      }
+      const btn = document.getElementById('promoBtn');
+      if (btn) btn.disabled = true;
+      msg.className = 'promo-msg';
+      msg.textContent = '';
+      try {
+        const res = await fetch('/api/promo/redeem', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 429) throw new Error(isRu ? 'Слишком много попыток. Попробуйте через 15 минут' : 'Too many attempts. Try again in 15 minutes');
+        if (!res.ok) {
+          const texts = {
+            not_found:        ['Промокод не найден', 'Promo code not found'],
+            expired:          ['Срок действия промокода истёк', 'This promo code has expired'],
+            used_up:          ['Промокод уже использован', 'This promo code has been used up'],
+            already_redeemed: ['Вы уже активировали этот промокод', 'You have already used this code'],
+            already_owned:    ['Фильм уже доступен вам', 'You already have this film'],
+          }[data.reason];
+          throw new Error(texts ? texts[isRu ? 0 : 1] : (isRu ? 'Не удалось активировать промокод' : 'Could not redeem the code'));
+        }
+        if (data.filmSlug !== film.slug) {
+          // A code for another film: send the viewer there.
+          location.href = `/film/${data.filmSlug}${isRu ? '?lang=ru' : ''}`;
+          return;
+        }
+        promoState.open = false;
+        promoState.code = '';
+        if (new URLSearchParams(location.search).has('promo')) {
+          const url = new URL(location.href); url.searchParams.delete('promo'); history.replaceState(null, '', url);
+        }
+        await checkAccess();
+        renderBelow();
+        showToast(data.type === 'buy'
+          ? (isRu ? 'Фильм открыт — он теперь ваш' : 'Unlocked — the film is yours')
+          : (isRu ? `Фильм открыт на ${film.rentHours || 48} часов` : `Unlocked for ${film.rentHours || 48} hours`));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        msg.textContent = err.message;
+      }
+      if (btn) btn.disabled = false;
+    }
 
     function formatRub(value) {
       return `${Number(value).toLocaleString('ru-RU')} ₽`;
@@ -1482,6 +1585,7 @@
       updateHeroContent(false);
       updateAuthUI();
       handlePaymentReturn();
+      if (promoState.open) setTimeout(() => document.getElementById('promoForm')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 600);
     });
   </script>
   <script src="/motion.js" defer></script>

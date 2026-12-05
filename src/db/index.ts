@@ -54,6 +54,28 @@ export async function initDB() {
     ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_status_check;
     ALTER TABLE orders ADD CONSTRAINT orders_status_check
       CHECK (status IN ('pending', 'paid', 'canceled', 'refunded'));
+
+    -- Promo codes: free access to a film (see src/promo)
+    CREATE TABLE IF NOT EXISTS promo_codes (
+      id SERIAL PRIMARY KEY,
+      code VARCHAR(32) UNIQUE NOT NULL,
+      film_slug VARCHAR(100) NOT NULL,
+      type VARCHAR(10) NOT NULL CHECK (type IN ('rent', 'buy')),
+      max_uses INTEGER NOT NULL DEFAULT 1 CHECK (max_uses > 0),
+      used_count INTEGER NOT NULL DEFAULT 0,
+      expires_at TIMESTAMP,
+      disabled BOOLEAN NOT NULL DEFAULT FALSE,
+      note TEXT,
+      created_at TIMESTAMP DEFAULT NOW()
+    );
+    CREATE TABLE IF NOT EXISTS promo_redemptions (
+      id SERIAL PRIMARY KEY,
+      promo_id INTEGER NOT NULL REFERENCES promo_codes(id),
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      created_at TIMESTAMP DEFAULT NOW(),
+      UNIQUE (promo_id, user_id)
+    );
+    ALTER TABLE purchases ADD COLUMN IF NOT EXISTS promo_id INTEGER REFERENCES promo_codes(id);
   `);
   console.log('Database tables ready');
 }
@@ -233,4 +255,105 @@ export async function getUserAccess(userId: number, filmSlug: string) {
   );
   if (rows.length === 0) return null;
   return { type: rows[0].type, expiresAt: rows[0].expires_at };
+}
+
+// ── Promo codes ──
+
+export interface PromoCode {
+  id: number;
+  code: string;
+  film_slug: string;
+  type: 'rent' | 'buy';
+  max_uses: number;
+  used_count: number;
+  expires_at: Date | null;
+  disabled: boolean;
+  note: string | null;
+  created_at: Date;
+}
+
+export async function createPromoCode(p: {
+  code: string; filmSlug: string; type: 'rent' | 'buy'; maxUses: number; expiresAt: Date | null; note: string | null;
+}): Promise<PromoCode> {
+  const { rows } = await pool.query(
+    `INSERT INTO promo_codes (code, film_slug, type, max_uses, expires_at, note)
+     VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+    [p.code, p.filmSlug, p.type, p.maxUses, p.expiresAt, p.note]
+  );
+  return rows[0];
+}
+
+export async function listPromoCodes(): Promise<PromoCode[]> {
+  const { rows } = await pool.query('SELECT * FROM promo_codes ORDER BY id DESC');
+  return rows;
+}
+
+export async function disablePromoCode(code: string): Promise<boolean> {
+  const { rowCount } = await pool.query('UPDATE promo_codes SET disabled = TRUE WHERE code = $1', [code]);
+  return !!rowCount;
+}
+
+export type RedeemResult =
+  | { ok: true; filmSlug: string; type: 'rent' | 'buy'; expiresAt: Date | null }
+  | { ok: false; reason: 'not_found' | 'expired' | 'used_up' | 'already_redeemed' | 'already_owned' };
+
+/**
+ * Redeems a promo code for a user in one transaction: checks it, counts the use
+ * and grants the film. The row lock keeps parallel redemptions within max_uses.
+ * `rentHoursFor` returns null for films that can't be granted (unknown or coming soon).
+ */
+export async function redeemPromoCode(
+  userId: number,
+  code: string,
+  rentHoursFor: (filmSlug: string) => number | null,
+): Promise<RedeemResult> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { rows } = await client.query(
+      // Dashes don't matter: "K7QM-RX4P", "k7qm rx4p" and "K7QMRX4P" are the same code.
+      `SELECT * FROM promo_codes WHERE replace(code, '-', '') = replace($1, '-', '') FOR UPDATE`, [code]
+    );
+    const promo: PromoCode | undefined = rows[0];
+    const rentHours = promo ? rentHoursFor(promo.film_slug) : null;
+    const fail = async (reason: Exclude<RedeemResult, { ok: true }>['reason']): Promise<RedeemResult> => {
+      await client.query('ROLLBACK');
+      return { ok: false, reason };
+    };
+    if (!promo || promo.disabled || rentHours === null) return fail('not_found');
+    if (promo.expires_at && promo.expires_at.getTime() <= Date.now()) return fail('expired');
+    if (promo.used_count >= promo.max_uses) return fail('used_up');
+
+    const used = await client.query(
+      'SELECT 1 FROM promo_redemptions WHERE promo_id = $1 AND user_id = $2', [promo.id, userId]
+    );
+    if (used.rowCount) return fail('already_redeemed');
+
+    // Already bought: nothing to give. (A rental can still be upgraded by a "buy" code.)
+    const owned = await client.query(
+      `SELECT type FROM purchases WHERE user_id = $1 AND film_slug = $2
+         AND (type = 'buy' OR expires_at > NOW())`,
+      [userId, promo.film_slug]
+    );
+    if (owned.rows.some(r => r.type === 'buy' || promo.type === 'rent')) return fail('already_owned');
+
+    const expiresAt = promo.type === 'rent' ? new Date(Date.now() + rentHours * 3600 * 1000) : null;
+    await client.query('INSERT INTO promo_redemptions (promo_id, user_id) VALUES ($1, $2)', [promo.id, userId]);
+    await client.query('UPDATE promo_codes SET used_count = used_count + 1 WHERE id = $1', [promo.id]);
+    await client.query(
+      `INSERT INTO purchases (user_id, film_slug, type, expires_at, promo_id) VALUES ($1, $2, $3, $4, $5)`,
+      [userId, promo.film_slug, promo.type, expiresAt, promo.id]
+    );
+    await client.query('COMMIT');
+    return { ok: true, filmSlug: promo.film_slug, type: promo.type, expiresAt };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+export async function closeDB() {
+  await pool.end();
 }
