@@ -548,10 +548,10 @@
         synopsisEn: "A soundrama about love and creativity. Three stories of lovers who separate in some dimensions and meet in others.",
         synopsisRu: "Саундрама о любви и творчестве. Три истории о влюбленных, которые расстаются в одних измерениях и встречаются в других.",
         frames: [
-          "url('/images/posters/the-lyrics.png') center/cover no-repeat",
-          "url('/images/posters/the-lyrics-2.png') center/cover no-repeat",
-          "url('/images/posters/the-lyrics-3.png') center/cover no-repeat",
-          "url('/images/posters/the-lyrics-4.png') center/cover no-repeat"
+          "url('/images/posters/the-lyrics.jpg') center/cover no-repeat",
+          "url('/images/posters/the-lyrics-2.jpg') center/cover no-repeat",
+          "url('/images/posters/the-lyrics-3.jpg') center/cover no-repeat",
+          "url('/images/posters/the-lyrics-4.jpg') center/cover no-repeat"
         ],
         filmUrl: "", trailerUrl: "",
         // prices come from /api/films (single source: src/data/films.ts)
@@ -571,10 +571,10 @@
         synopsisEn: "A husband and wife embark on a journey across Iran searching for their missing son — a road film about loss, hope, and the distances between people.",
         synopsisRu: "Муж и жена отправляются в путешествие по Ирану в поисках пропавшего сына — роуд-муви о потере, надежде и расстояниях между людьми.",
         frames: [
-          "url('/images/posters/the-drift.png') center/cover no-repeat",
-          "url('/images/posters/the-drift-2.png') center/cover no-repeat",
-          "url('/images/posters/the-drift-3.png') center/cover no-repeat",
-          "url('/images/posters/the-drift-4.png') center/cover no-repeat"
+          "url('/images/posters/the-drift.jpg') center/cover no-repeat",
+          "url('/images/posters/the-drift-2.jpg') center/cover no-repeat",
+          "url('/images/posters/the-drift-3.jpg') center/cover no-repeat",
+          "url('/images/posters/the-drift-4.jpg') center/cover no-repeat"
         ],
         videoPreview: "/video/drift-trailer.mp4",
         filmUrl: "", trailerUrl: "",
@@ -591,7 +591,8 @@
     const film = films.find(f => f.slug === slug) || films[0];
 
     let frameIndex = 0;
-    let currentLang = localStorage.getItem('lang') || 'en';
+    const urlLang = new URLSearchParams(location.search).get('lang');
+    let currentLang = (urlLang === 'ru' || urlLang === 'en') ? urlLang : (localStorage.getItem('lang') || 'en');
     let isTransitioning = false;
     const TRANSITION_DUR = 1000;
 

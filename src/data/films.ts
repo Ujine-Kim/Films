@@ -35,7 +35,7 @@ export const films: Film[] = [
     taglineRu: "Саундрама о любви и творчестве.",
     synopsis: "A soundrama about love and creativity. Three stories of lovers who separate in some dimensions and meet in others.",
     synopsisRu: "Саундрама о любви и творчестве. Три истории о влюбленных, которые расстаются в одних измерениях и встречаются в других.",
-    poster: "/images/posters/the-lyrics.png",
+    poster: "/images/posters/the-lyrics.jpg",
     accentColor: "#c4b08a",
     awards: [],
     rentPriceRub: 199, // TODO: set real price
@@ -57,7 +57,7 @@ export const films: Film[] = [
     taglineRu: "История мужа и жены, которые отправляются в Иран найти пропавшего сына.",
     synopsis: "A husband and wife embark on a journey across Iran searching for their missing son — a road film about loss, hope, and the distances between people.",
     synopsisRu: "Муж и жена отправляются в путешествие по Ирану в поисках пропавшего сына — роуд-муви о потере, надежде и расстояниях между людьми.",
-    poster: "/images/posters/the-drift.png",
+    poster: "/images/posters/the-drift.jpg",
     accentColor: "#c47a4a",
     awards: [],
     rentPriceRub: 199, // TODO: set real price

@@ -8,6 +8,7 @@ import authRoutes from './auth/routes';
 import purchaseRoutes from './purchases/routes';
 import videoRoutes from './video/routes';
 import paymentRoutes from './payments/routes';
+import { renderPage, homeMeta, filmMeta, privacyMeta, robotsTxt, sitemapXml } from './seo';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -22,19 +23,28 @@ app.use(cookieParser());
 app.use(authMiddleware);
 app.use(express.static(path.join(__dirname, '../public')));
 
-// Pages
-app.get('/', (_req: Request, res: Response) => {
-  res.sendFile(path.join(__dirname, 'pages', 'index.html'));
+// Pages — <head> tags (title, description, Open Graph, JSON-LD) are filled in
+// on the server so search engines and link previews see them. See src/seo.ts.
+app.get('/', (req: Request, res: Response) => {
+  res.type('html').send(renderPage('index', req, homeMeta(req)));
 });
 
-app.get('/privacy', (_req: Request, res: Response) => {
-  res.sendFile(path.join(__dirname, 'pages', 'privacy.html'));
+app.get('/privacy', (req: Request, res: Response) => {
+  res.type('html').send(renderPage('privacy', req, privacyMeta(req)));
 });
 
 app.get('/film/:slug', (req: Request, res: Response) => {
   const film = films.find(f => f.slug === req.params.slug);
   if (!film) return res.status(404).send('Film not found');
-  res.sendFile(path.join(__dirname, 'pages', 'film.html'));
+  res.type('html').send(renderPage('film', req, filmMeta(req, film)));
+});
+
+app.get('/robots.txt', (req: Request, res: Response) => {
+  res.type('text/plain').send(robotsTxt(req));
+});
+
+app.get('/sitemap.xml', (req: Request, res: Response) => {
+  res.type('application/xml').send(sitemapXml(req));
 });
 
 // API

@@ -6,13 +6,11 @@ import {
   getUserAccess, Order,
 } from '../db';
 import { films } from '../data/films';
+import { publicBaseUrl } from '../seo';
 import { createPayment, getPayment, getRefund, isYooKassaConfigured, YooKassaPayment } from './yookassa';
 
 const router = Router();
 
-function publicBaseUrl(req: Request): string {
-  return (process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
-}
 
 /**
  * Applies a payment's state (always fetched from the YooKassa API, never taken

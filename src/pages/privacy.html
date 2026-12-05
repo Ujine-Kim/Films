@@ -151,7 +151,8 @@
   </footer>
 
   <script>
-    const lang = localStorage.getItem('lang') || 'en';
+    const urlLang = new URLSearchParams(location.search).get('lang');
+    const lang = (urlLang === 'ru' || urlLang === 'en') ? urlLang : (localStorage.getItem('lang') || 'en');
     if (lang === 'ru') {
       document.getElementById('contentEn').style.display = 'none';
       document.getElementById('contentRu').style.display = '';

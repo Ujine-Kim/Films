@@ -986,7 +986,7 @@
         genreRu: "Короткий метр",
         taglineEn: "A soundrama about love and creativity.",
         taglineRu: "Саундрама о любви и творчестве.",
-        poster: "url('/images/posters/the-lyrics.png') center/cover no-repeat",
+        poster: "url('/images/posters/the-lyrics.jpg') center/cover no-repeat",
         accentColor: "#c4b08a",
         awardEn: "",
         awardRu: "",
@@ -1004,7 +1004,7 @@
         genreRu: "Документальный фильм",
         taglineEn: "A husband and wife travel to Iran to find their missing son.",
         taglineRu: "История мужа и жены, которые отправляются в Иран найти пропавшего сына.",
-        poster: "url('/images/posters/the-drift.png') center/cover no-repeat",
+        poster: "url('/images/posters/the-drift.jpg') center/cover no-repeat",
         accentColor: "#c47a4a",
         awardEn: "",
         awardRu: "",
@@ -1015,7 +1015,8 @@
     ];
 
     // Language state
-    let currentLang = localStorage.getItem('lang') || 'en';
+    const urlLang = new URLSearchParams(location.search).get('lang');
+    let currentLang = (urlLang === 'ru' || urlLang === 'en') ? urlLang : (localStorage.getItem('lang') || 'en');
 
     function setLang(lang) {
       currentLang = lang;
