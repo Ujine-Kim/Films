@@ -67,8 +67,13 @@ app.get('/api/director', (_req: Request, res: Response) => {
   res.json(director);
 });
 
-// Used by scripts/release.sh after each deploy: 200 only if the app and the DB are up.
+// Set once the tables exist (initDB succeeded).
+let dbReady = false;
+
+// Used by scripts/release.sh after each deploy: 200 only if the app and the DB are up
+// and the tables have been created.
 app.get('/api/health', async (_req: Request, res: Response) => {
+  if (!dbReady) return res.status(503).json({ ok: false, error: 'database not initialized' });
   try {
     await pingDB();
     res.json({ ok: true });
@@ -83,17 +88,29 @@ process.on('unhandledRejection', reason => {
   console.error('Unhandled promise rejection:', reason);
 });
 
+// The DB container may still be starting (first boot on a fresh server takes a while),
+// so keep retrying instead of running without tables. Pages and trailers work meanwhile.
+async function initDBWithRetry() {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await initDB();
+      dbReady = true;
+      if (attempt > 1) console.log(`DB ready after ${attempt} attempts`);
+      return;
+    } catch (err) {
+      if (attempt === 1) console.warn('DB not available yet — auth/purchases will fail until it is. Retrying…');
+      if (attempt % 10 === 1) console.warn(err instanceof Error ? err.message : err);
+      await new Promise(r => setTimeout(r, attempt < 30 ? 2000 : 10000));
+    }
+  }
+}
+
 // Start
 async function start() {
-  try {
-    await initDB();
-  } catch (err) {
-    console.warn('DB not available — auth/purchases will fail. Continuing anyway.');
-    console.warn(err instanceof Error ? err.message : err);
-  }
   app.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}`);
   });
+  await initDBWithRetry();
 }
 
 start().catch(err => {
