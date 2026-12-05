@@ -30,11 +30,12 @@ CREATE TABLE IF NOT EXISTS orders (
   amount NUMERIC(10, 2) NOT NULL,
   currency VARCHAR(3) NOT NULL DEFAULT 'RUB',
   status VARCHAR(20) NOT NULL DEFAULT 'pending'
-    CHECK (status IN ('pending', 'paid', 'canceled')),
+    CHECK (status IN ('pending', 'paid', 'canceled', 'refunded')),
   provider VARCHAR(20) NOT NULL DEFAULT 'yookassa',
   provider_payment_id VARCHAR(100) UNIQUE,
   created_at TIMESTAMP DEFAULT NOW(),
-  paid_at TIMESTAMP
+  paid_at TIMESTAMP,
+  refunded_at TIMESTAMP
 );
 
 ALTER TABLE purchases ADD COLUMN IF NOT EXISTS order_id INTEGER UNIQUE REFERENCES orders(id);

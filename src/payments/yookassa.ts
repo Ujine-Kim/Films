@@ -22,6 +22,14 @@ export interface YooKassaPayment {
   amount: { value: string; currency: string };
   metadata?: Record<string, string>;
   confirmation?: { type: string; confirmation_url?: string };
+  refunded_amount?: { value: string; currency: string };
+}
+
+export interface YooKassaRefund {
+  id: string;
+  payment_id: string;
+  status: 'pending' | 'succeeded' | 'canceled';
+  amount: { value: string; currency: string };
 }
 
 export function isYooKassaConfigured(): boolean {
@@ -90,4 +98,8 @@ export async function createPayment(params: {
 
 export async function getPayment(paymentId: string): Promise<YooKassaPayment> {
   return request<YooKassaPayment>('GET', `/payments/${encodeURIComponent(paymentId)}`);
+}
+
+export async function getRefund(refundId: string): Promise<YooKassaRefund> {
+  return request<YooKassaRefund>('GET', `/refunds/${encodeURIComponent(refundId)}`);
 }

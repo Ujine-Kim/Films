@@ -43,6 +43,10 @@ export async function initDB() {
       paid_at TIMESTAMP
     );
     ALTER TABLE purchases ADD COLUMN IF NOT EXISTS order_id INTEGER UNIQUE REFERENCES orders(id);
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS refunded_at TIMESTAMP;
+    ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_status_check;
+    ALTER TABLE orders ADD CONSTRAINT orders_status_check
+      CHECK (status IN ('pending', 'paid', 'canceled', 'refunded'));
   `);
   console.log('Database tables ready');
 }
@@ -106,10 +110,11 @@ export interface Order {
   type: 'rent' | 'buy';
   amount: string; // NUMERIC comes back as string, e.g. "499.00"
   currency: string;
-  status: 'pending' | 'paid' | 'canceled';
+  status: 'pending' | 'paid' | 'canceled' | 'refunded';
   provider_payment_id: string | null;
   created_at: Date;
   paid_at: Date | null;
+  refunded_at: Date | null;
 }
 
 export async function createOrder(
@@ -142,8 +147,10 @@ export async function markOrderPaid(orderId: number, rentHours: number): Promise
   try {
     await client.query('BEGIN');
     const { rows } = await client.query(
+      // Not from 'refunded': a refunded payment still reads "succeeded" at YooKassa,
+      // and re-checking it must not hand the film back.
       `UPDATE orders SET status = 'paid', paid_at = NOW()
-       WHERE id = $1 AND status <> 'paid' RETURNING *`,
+       WHERE id = $1 AND status IN ('pending', 'canceled') RETURNING *`,
       [orderId]
     );
     const order: Order | undefined = rows[0];
@@ -159,6 +166,32 @@ export async function markOrderPaid(orderId: number, rentHours: number): Promise
     }
     await client.query('COMMIT');
     return !!order;
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+/**
+ * Marks a paid order refunded and removes the access it granted, in one transaction.
+ * Returns true if this call is the one that revoked access.
+ */
+export async function markOrderRefunded(orderId: number): Promise<boolean> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { rowCount } = await client.query(
+      `UPDATE orders SET status = 'refunded', refunded_at = NOW()
+       WHERE id = $1 AND status = 'paid'`,
+      [orderId]
+    );
+    if (rowCount) {
+      await client.query('DELETE FROM purchases WHERE order_id = $1', [orderId]);
+    }
+    await client.query('COMMIT');
+    return !!rowCount;
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;

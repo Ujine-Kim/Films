@@ -2,10 +2,11 @@ import { Router, Request, Response } from 'express';
 import { requireAuth } from '../auth/middleware';
 import { rateLimit } from '../auth/rate-limit';
 import {
-  createOrder, getOrder, setOrderPaymentId, markOrderPaid, markOrderCanceled, getUserAccess, Order,
+  createOrder, getOrder, setOrderPaymentId, markOrderPaid, markOrderCanceled, markOrderRefunded,
+  getUserAccess, Order,
 } from '../db';
 import { films } from '../data/films';
-import { createPayment, getPayment, isYooKassaConfigured, YooKassaPayment } from './yookassa';
+import { createPayment, getPayment, getRefund, isYooKassaConfigured, YooKassaPayment } from './yookassa';
 
 const router = Router();
 
@@ -36,6 +37,18 @@ async function applyPayment(payment: YooKassaPayment): Promise<Order | null> {
     if (!amountMatches) {
       console.error(`Order ${order.id}: paid ${payment.amount.value} ${payment.amount.currency}, expected ${order.amount} ${order.currency} — access NOT granted`);
       return order;
+    }
+    const refunded = Number(payment.refunded_amount?.value ?? 0);
+    if (refunded > 0) {
+      // Full refund → take access away. Partial refund (e.g. a goodwill discount) → keep it.
+      if (refunded >= Number(order.amount)) {
+        if (await markOrderRefunded(order.id)) {
+          console.log(`Order ${order.id} refunded (${order.type} ${order.film_slug}) — access revoked`);
+        }
+      } else {
+        console.log(`Order ${order.id}: partial refund ${refunded} of ${order.amount} ${order.currency} — access kept`);
+      }
+      return getOrder(order.id);
     }
     const film = films.find(f => f.slug === order.film_slug);
     const granted = await markOrderPaid(order.id, film?.rentHours ?? 48);
@@ -128,13 +141,15 @@ router.get('/checkout/orders/:id', requireAuth, async (req: Request, res: Respon
 // the payment is re-read from the API with our secret key before anything changes.
 router.post('/payments/yookassa/webhook', async (req: Request, res: Response) => {
   const event = req.body?.event;
-  const paymentId = req.body?.object?.id;
-  if (typeof event !== 'string' || typeof paymentId !== 'string') {
+  const objectId = req.body?.object?.id;
+  if (typeof event !== 'string' || typeof objectId !== 'string') {
     res.status(400).json({ error: 'Bad notification' });
     return;
   }
-  if (!event.startsWith('payment.')) {
-    res.json({ ok: true }); // refunds etc. — not handled yet
+  const isPayment = event.startsWith('payment.');
+  const isRefund = event === 'refund.succeeded';
+  if (!isPayment && !isRefund) {
+    res.json({ ok: true }); // other events (payouts, deals) aren't used
     return;
   }
   if (!isYooKassaConfigured()) {
@@ -142,10 +157,20 @@ router.post('/payments/yookassa/webhook', async (req: Request, res: Response) =>
     return;
   }
   try {
+    let paymentId = objectId;
+    if (isRefund) {
+      const refund = await getRefund(objectId);
+      if (refund.status !== 'succeeded') {
+        res.json({ ok: true });
+        return;
+      }
+      paymentId = refund.payment_id;
+    }
+    // Either way, the payment (with its refunded_amount) is the source of truth.
     await applyPayment(await getPayment(paymentId));
     res.json({ ok: true });
   } catch (err) {
-    console.error(`Webhook ${event} for ${paymentId} failed:`, err);
+    console.error(`Webhook ${event} for ${objectId} failed:`, err);
     res.status(500).json({ error: 'Webhook processing failed' }); // YooKassa will retry
   }
 });

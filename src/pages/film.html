@@ -86,7 +86,19 @@
     .price-section {
       padding: 80px 40px;
       border-top: 1px solid rgba(245,240,232,0.06);
-      max-width: 560px;
+    }
+    .price-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      max-width: 1000px;
+    }
+    .price-grid.single { max-width: 560px; }
+    .price-note {
+      font-size: 16px;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 24px;
     }
 
     .price-option {
@@ -811,19 +823,45 @@
       const genreLbl     = isRu ? 'Жанр' : 'Genre';
       const genre        = isRu ? f.genreRu : f.genreEn;
 
-      // Price section — only buy, hidden if purchased
+      // Price section: rent + buy; while a rental is active only "buy" is offered;
+      // hidden once the film is bought.
       const priceEl = document.getElementById('priceSection');
-      if (hasPurchased || f.buyPriceRub == null) {
+      const owned = userAccess && userAccess.hasAccess && userAccess.type === 'buy';
+      const renting = userAccess && userAccess.hasAccess && userAccess.type === 'rent';
+      if (owned || f.buyPriceRub == null) {
         priceEl.style.display = 'none';
       } else {
-        priceEl.style.display = '';
-        priceEl.innerHTML = `
+        const hours = f.rentHours || 48;
+        const rentLabel = isRu ? 'Аренда' : 'Rent';
+        const rentDesc  = isRu
+          ? `Смотрите сколько угодно раз в течение ${hours} часов после оплаты.`
+          : `Watch as many times as you like for ${hours} hours after payment.`;
+        const rentCta   = isRu ? 'Арендовать' : 'Rent';
+
+        let note = '';
+        if (renting && userAccess.expiresAt) {
+          const until = new Date(userAccess.expiresAt).toLocaleString(isRu ? 'ru-RU' : 'en-GB',
+            { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+          note = `<p class="price-note">${isRu ? 'Аренда активна до' : 'Rental active until'} ${until}</p>`;
+        }
+
+        const rentCard = (!renting && f.rentPriceRub != null) ? `
+          <div class="price-option reveal">
+            <p class="price-label">${rentLabel}</p>
+            <p class="price-amount">${formatRub(f.rentPriceRub)}</p>
+            <p class="price-desc">${rentDesc}</p>
+            <button class="price-btn price-btn-outline" onclick="handlePurchase('rent', this)">${rentCta}</button>
+          </div>` : '';
+        const buyCard = `
           <div class="price-option reveal">
             <p class="price-label">${buyLabel}</p>
             <p class="price-amount">${formatRub(f.buyPriceRub)}</p>
             <p class="price-desc">${buyDesc}</p>
-            <button class="price-btn" onclick="handlePurchase('buy')">${buyCta}</button>
+            <button class="price-btn" onclick="handlePurchase('buy', this)">${buyCta}</button>
           </div>`;
+
+        priceEl.style.display = '';
+        priceEl.innerHTML = `${note}<div class="price-grid${rentCard ? '' : ' single'}">${rentCard}${buyCard}</div>`;
       }
 
       // Details — metadata only, no synopsis
@@ -1202,19 +1240,19 @@
         const data = await res.json();
         film.buyPriceRub = data.buyPriceRub;
         film.rentPriceRub = data.rentPriceRub;
+        film.rentHours = data.rentHours;
         renderBelow();
       } catch {}
     }
 
     // Sends the buyer to the YooKassa payment page.
-    async function handlePurchase(type) {
+    async function handlePurchase(type, btn) {
       if (!currentUser) {
         pendingPurchaseType = type;
         openAuth();
         return;
       }
       const isRu = currentLang === 'ru';
-      const btn = document.querySelector('.price-btn');
       if (btn) btn.disabled = true;
       try {
         const res = await fetch('/api/checkout', {
