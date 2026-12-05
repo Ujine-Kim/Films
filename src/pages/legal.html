@@ -66,6 +66,7 @@
       footer { flex-direction:column; gap:16px; padding:40px 24px; text-align:center; }
     }
   </style>
+  <link rel="stylesheet" href="/motion.css" />
 </head>
 <body>
   <nav>
@@ -213,5 +214,6 @@
     document.querySelectorAll('.year').forEach(el => { el.textContent = new Date().getFullYear(); });
     setLang(lang);
   </script>
+  <script src="/motion.js" defer></script>
 </body>
 </html>

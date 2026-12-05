@@ -22,6 +22,10 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(authMiddleware);
 app.use(express.static(path.join(__dirname, '../public')));
+// Smooth scrolling library, served from node_modules (no third-party CDN)
+app.get('/vendor/lenis.min.js', (_req: Request, res: Response) => {
+  res.sendFile(require.resolve('lenis/dist/lenis.min.js'), { maxAge: '7d' });
+});
 
 // Pages — <head> tags (title, description, Open Graph, JSON-LD) are filled in
 // on the server so search engines and link previews see them. See src/seo.ts.
