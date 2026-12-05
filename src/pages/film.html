@@ -258,8 +258,15 @@
       opacity:0; transition:opacity 0.35s ease;
       pointer-events:none;
     }
-    .hero-player:hover .player-controls,
     .hero-player.controls-visible .player-controls { opacity:1; pointer-events:auto; }
+
+    /* Inside the player: the system cursor (the site's drawn cursor isn't shown
+       over the controls or in fullscreen); hidden with the controls while playing. */
+    .hero-player, .hero-player * { cursor:default; }
+    .hero-player video, .hero-player .ctrl-btn, .hero-player .ctrl-progress,
+    .hero-player .ctrl-volume, .hero-player .hero-player-close { cursor:pointer; }
+    .hero-player.open:not(.controls-visible), .hero-player.open:not(.controls-visible) * { cursor:none; }
+    body.in-player .cursor, body.in-player .cursor-ring { opacity:0; }
 
     .ctrl-btn {
       background:none; border:none; color:var(--paper); cursor:pointer;
@@ -282,6 +289,7 @@
       transition:height 0.15s ease;
     }
     .ctrl-progress:hover { height:6px; }
+    .ctrl-progress::before { content:''; position:absolute; left:0; right:0; top:-10px; bottom:-10px; }
     .ctrl-progress-filled {
       height:100%; background:var(--accent); border-radius:2px;
       position:relative; transition:width 0.1s linear;
@@ -1221,9 +1229,9 @@
       _dur.textContent = fmt(_video.duration);
     });
     document.getElementById('ctrlProgress').addEventListener('click', (e) => {
-      const bar = e.currentTarget;
-      const pct = e.offsetX / bar.offsetWidth;
-      _video.currentTime = pct * _video.duration;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const pct = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      if (isFinite(_video.duration)) _video.currentTime = pct * _video.duration;
     });
 
     // Volume
@@ -1263,6 +1271,8 @@
       }, 3000);
     }
     _player.addEventListener('mousemove', resetHideTimer);
+    _player.addEventListener('mouseenter', () => document.body.classList.add('in-player'));
+    _player.addEventListener('mouseleave', () => document.body.classList.remove('in-player'));
     _video.addEventListener('pause', () => {
       _player.classList.add('controls-visible');
       clearTimeout(_hideTimer);
