@@ -593,6 +593,7 @@
         titleEn: "The Lyrics", titleRu: "Стих",
         year: 2025, duration: 11,
         genreEn: "Soundrama", genreRu: "Саундрама",
+        countriesEn: "Armenia, Russia", countriesRu: "Армения, Россия",
         taglineEn: "Three stories of lovers who separate in some dimensions and meet in others.",
         taglineRu: "Три истории о влюбленных, которые расстаются в одних измерениях и встречаются в других.",
         synopsisEn: "Three stories of lovers who separate in some dimensions and meet in others.",
@@ -614,12 +615,13 @@
       {
         slug: "the-drift",
         titleEn: "The Drift", titleRu: "Дрейф",
-        year: 2026, duration: 44,
-        genreEn: "Documentary", genreRu: "Документальный фильм",
-        taglineEn: "A husband and wife travel to Iran to find their missing son.",
-        taglineRu: "История мужа и жены, которые отправляются в Иран найти пропавшего сына.",
-        synopsisEn: "A husband and wife embark on a journey across Iran searching for their missing son — a road film about loss, hope, and the distances between people.",
-        synopsisRu: "Муж и жена отправляются в путешествие по Ирану в поисках пропавшего сына — роуд-муви о потере, надежде и расстояниях между людьми.",
+        year: 2027, duration: 36,
+        genreEn: "Road Movie", genreRu: "Роуд-муви",
+        countriesEn: "Iran, Armenia, Russia", countriesRu: "Иран, Армения, Россия",
+        taglineEn: "A couple travel to Iran to find their missing son. Following his trail from city to city, they watch their own relationship unravel. A road drama of fear and love.",
+        taglineRu: "Супруги отправляются в Иран на поиски пропавшего сына. Идя по его следу из города в город, они видят, как распадаются их собственные отношения. Дорожная драма о страхе и любви.",
+        synopsisEn: "A couple travel to Iran to find their missing son. Following his trail from city to city, they watch their own relationship unravel. A road drama of fear and love.",
+        synopsisRu: "Супруги отправляются в Иран на поиски пропавшего сына. Идя по его следу из города в город, они видят, как распадаются их собственные отношения. Дорожная драма о страхе и любви.",
         frames: [
           "url('/images/posters/the-drift.jpg') center/cover no-repeat",
           "url('/images/posters/the-drift-2.jpg') center/cover no-repeat",
@@ -933,7 +935,7 @@
         <div class="detail-meta" style="grid-column:1/-1">
           <div class="detail-meta-item reveal">
             <p class="detail-meta-key">${directorLbl}</p>
-            <p class="detail-meta-val">Armenak</p>
+            <p class="detail-meta-val">${isRu ? 'Арменак' : 'Armenak'}</p>
           </div>
           <div class="detail-meta-item reveal">
             <p class="detail-meta-key">${yearLbl}</p>
@@ -942,6 +944,10 @@
           <div class="detail-meta-item reveal">
             <p class="detail-meta-key">${durationLbl}</p>
             <p class="detail-meta-val">${durationVal}</p>
+          </div>
+          <div class="detail-meta-item reveal">
+            <p class="detail-meta-key">${isRu ? 'Страна' : 'Country'}</p>
+            <p class="detail-meta-val">${isRu ? f.countriesRu : f.countriesEn}</p>
           </div>
           <div class="detail-meta-item reveal">
             <p class="detail-meta-key">${genreLbl}</p>

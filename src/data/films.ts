@@ -7,6 +7,8 @@ export interface Film {
   duration: number; // minutes
   genre: string;
   genreRu: string;
+  countries: string;
+  countriesRu: string;
   tagline: string;
   taglineRu: string;
   synopsis: string;
@@ -32,6 +34,8 @@ export const films: Film[] = [
     duration: 11,
     genre: "Soundrama",
     genreRu: "Саундрама",
+    countries: "Armenia, Russia",
+    countriesRu: "Армения, Россия",
     tagline: "Three stories of lovers who separate in some dimensions and meet in others.",
     taglineRu: "Три истории о влюбленных, которые расстаются в одних измерениях и встречаются в других.",
     synopsis: "Three stories of lovers who separate in some dimensions and meet in others.",
@@ -50,14 +54,16 @@ export const films: Film[] = [
     slug: "the-drift",
     title: "The Drift",
     titleRu: "Дрейф",
-    year: 2026,
-    duration: 44,
-    genre: "Documentary",
-    genreRu: "Документальный фильм",
-    tagline: "A husband and wife travel to Iran to find their missing son.",
-    taglineRu: "История мужа и жены, которые отправляются в Иран найти пропавшего сына.",
-    synopsis: "A husband and wife embark on a journey across Iran searching for their missing son — a road film about loss, hope, and the distances between people.",
-    synopsisRu: "Муж и жена отправляются в путешествие по Ирану в поисках пропавшего сына — роуд-муви о потере, надежде и расстояниях между людьми.",
+    year: 2027,
+    duration: 36,
+    genre: "Road Movie",
+    genreRu: "Роуд-муви",
+    countries: "Iran, Armenia, Russia",
+    countriesRu: "Иран, Армения, Россия",
+    tagline: "A couple travel to Iran to find their missing son. Following his trail from city to city, they watch their own relationship unravel. A road drama of fear and love.",
+    taglineRu: "Супруги отправляются в Иран на поиски пропавшего сына. Идя по его следу из города в город, они видят, как распадаются их собственные отношения. Дорожная драма о страхе и любви.",
+    synopsis: "A couple travel to Iran to find their missing son. Following his trail from city to city, they watch their own relationship unravel. A road drama of fear and love.",
+    synopsisRu: "Супруги отправляются в Иран на поиски пропавшего сына. Идя по его следу из города в город, они видят, как распадаются их собственные отношения. Дорожная драма о страхе и любви.",
     poster: "/images/posters/the-drift.jpg",
     comingSoon: true,
     accentColor: "#c47a4a",
