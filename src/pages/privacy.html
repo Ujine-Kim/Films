@@ -29,7 +29,10 @@
 
     footer { border-top:1px solid rgba(245,240,232,0.06); padding:48px 40px; display:flex; justify-content:space-between; align-items:center; }
     .footer-logo { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:300; letter-spacing:0.15em; color:rgba(245,240,232,0.3); }
-    .footer-copy { font-size:14px; letter-spacing:0.15em; color:rgba(245,240,232,0.2); }
+.footer-copy { font-size:14px; letter-spacing:0.15em; color:rgba(245,240,232,0.2); }
+
+    .footer-links a { font-size:13px; letter-spacing:0.12em; color:rgba(245,240,232,0.4); text-decoration:none; }
+    .footer-links a:hover { color:var(--paper); }
 
     @media (max-width:768px) {
       nav { padding:20px 24px; }
@@ -47,10 +50,10 @@
 
   <div class="content" id="contentEn">
     <h1>Privacy Policy</h1>
-    <p class="subtitle">Last updated: April 2026</p>
+    <p class="subtitle">Last updated: December 2026</p>
 
     <h2>1. Data Controller</h2>
-    <p>Phenomenon Films (phenomenonfilms.art) is operated by an individual entrepreneur. Contact: <a href="mailto:info@phenomenonfilms.art">info@phenomenonfilms.art</a></p>
+    <p>Phenomenon Films (phenomenonfilms.art) is operated by Armenak Dilanyan, self-employed, INN 231715332152. Contact: <a href="mailto:info@phenomenonfilms.art">info@phenomenonfilms.art</a></p>
 
     <h2>2. What Data We Collect</h2>
     <ul>
@@ -76,6 +79,7 @@
     <p>We do not sell or share your personal data with third parties, except:</p>
     <ul>
       <li>Email delivery service (Resend) — to send verification codes</li>
+      <li>Payment service YooKassa (NBCO YooMoney LLC) — to process payments and issue receipts; card details are entered on the YooKassa page and never reach us</li>
       <li>When required by law</li>
     </ul>
 
@@ -97,10 +101,10 @@
 
   <div class="content" id="contentRu" style="display:none">
     <h1>Политика конфиденциальности</h1>
-    <p class="subtitle">Последнее обновление: апрель 2026</p>
+    <p class="subtitle">Последнее обновление: декабрь 2026</p>
 
     <h2>1. Оператор данных</h2>
-    <p>Phenomenon Films (phenomenonfilms.art) управляется индивидуальным предпринимателем. Контакт: <a href="mailto:info@phenomenonfilms.art">info@phenomenonfilms.art</a></p>
+    <p>Phenomenon Films (phenomenonfilms.art) — оператор: Диланян Арменак, самозанятый, ИНН 231715332152. Контакт: <a href="mailto:info@phenomenonfilms.art">info@phenomenonfilms.art</a></p>
 
     <h2>2. Какие данные мы собираем</h2>
     <ul>
@@ -126,6 +130,7 @@
     <p>Мы не продаём и не передаём ваши персональные данные третьим лицам, за исключением:</p>
     <ul>
       <li>Сервис отправки email (Resend) — для отправки кодов подтверждения</li>
+      <li>Платёжный сервис ЮKassa (ООО НКО «ЮМани») — для приёма оплаты и формирования чеков; данные карты вводятся на странице ЮKassa и к нам не попадают</li>
       <li>По требованию закона</li>
     </ul>
 
@@ -147,7 +152,10 @@
 
   <footer>
     <span class="footer-logo">Phenomenon</span>
-    <span class="footer-copy">© 2025 Phenomenon Films. All rights reserved.</span>
+    <div class="footer-links">
+      <a href="/legal" data-page="/legal"><span class="l-en">Terms &amp; contacts</span><span class="l-ru" style="display:none">Оферта и реквизиты</span></a>
+    </div>
+    <span class="footer-copy">© <span class="year">2026</span> Phenomenon Films</span>
   </footer>
 
   <script>
@@ -157,7 +165,11 @@
       document.getElementById('contentEn').style.display = 'none';
       document.getElementById('contentRu').style.display = '';
       document.title = 'Политика конфиденциальности — Phenomenon Films';
+      document.querySelectorAll('.l-en').forEach(el => el.style.display = 'none');
+      document.querySelectorAll('.l-ru').forEach(el => el.style.display = '');
     }
+    document.querySelectorAll('[data-page]').forEach(a => { a.href = a.dataset.page + (lang === 'ru' ? '?lang=ru' : ''); });
+    document.querySelectorAll('.year').forEach(el => { el.textContent = new Date().getFullYear(); });
   </script>
 </body>
 </html>

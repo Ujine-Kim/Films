@@ -45,6 +45,7 @@ interface PageMeta {
   image?: string;            // site-relative, e.g. "/images/posters/x.jpg"
   imageAlt?: string;
   jsonLd?: object;
+  noindex?: boolean;         // personal pages: keep out of search results
 }
 
 function langUrl(base: string, pagePath: string, lang: Lang): string {
@@ -75,6 +76,7 @@ export function renderPage(name: string, req: Request, meta: PageMeta): string {
     `<meta name="twitter:title" content="${esc(meta.title)}" />`,
     `<meta name="twitter:description" content="${esc(description)}" />`,
   ];
+  if (meta.noindex) tags.push('<meta name="robots" content="noindex" />');
   if (meta.image) {
     const image = `${base}${meta.image}`;
     tags.push(
@@ -168,6 +170,27 @@ export function privacyMeta(req: Request): PageMeta {
   };
 }
 
+export function legalMeta(req: Request): PageMeta {
+  const ru = requestLang(req) === 'ru';
+  return {
+    title: ru ? `Реквизиты и оферта — ${SITE_NAME}` : `Terms & contacts — ${SITE_NAME}`,
+    description: ru
+      ? 'Продавец, ИНН и контакты, условия аренды и покупки фильмов, как получить фильм после оплаты, возврат.'
+      : 'Seller details and contacts, rental and purchase terms, how you get the film after payment, refunds.',
+    path: '/legal',
+  };
+}
+
+export function libraryMeta(req: Request): PageMeta {
+  const ru = requestLang(req) === 'ru';
+  return {
+    title: ru ? `Мои фильмы — ${SITE_NAME}` : `My films — ${SITE_NAME}`,
+    description: ru ? 'Купленные и арендованные фильмы.' : 'Films you have bought or rented.',
+    path: '/library',
+    noindex: true,
+  };
+}
+
 // ── robots.txt and sitemap.xml ──
 
 export function robotsTxt(req: Request): string {
@@ -182,7 +205,7 @@ export function robotsTxt(req: Request): string {
 
 export function sitemapXml(req: Request): string {
   const base = publicBaseUrl(req);
-  const paths = ['/', ...films.map(f => `/film/${f.slug}`), '/privacy'];
+  const paths = ['/', ...films.map(f => `/film/${f.slug}`), '/legal', '/privacy'];
   const entry = (p: string, lang: Lang) => `  <url>
     <loc>${esc(langUrl(base, p, lang))}</loc>
     <xhtml:link rel="alternate" hreflang="en" href="${esc(langUrl(base, p, 'en'))}"/>

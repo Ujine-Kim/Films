@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms &amp; contacts — Phenomenon Films</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --accent: #e8c97a; --ink: #080808; --paper: #f5f0e8; --dust: #9a9080; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--ink); color: var(--paper); font-family: 'Montserrat', sans-serif; }
+
+    nav { position:fixed; top:0; left:0; right:0; z-index:100; padding:28px 40px; display:flex; justify-content:space-between; align-items:center; background:linear-gradient(to bottom, rgba(8,8,8,0.95) 0%, rgba(8,8,8,0.6) 70%, transparent 100%); }
+    .nav-logo { font-family:'Cormorant Garamond',serif; font-size:42px; font-weight:300; letter-spacing:0.12em; color:var(--paper); text-decoration:none; }
+    .nav-right { display:flex; align-items:center; gap:28px; }
+    .nav-back { font-size:14px; font-weight:500; letter-spacing:0.22em; text-transform:uppercase; color:var(--dust); text-decoration:none; transition:color 0.3s; }
+    .nav-back:hover { color:var(--paper); }
+    .lang-toggle { display:flex; gap:8px; align-items:center; }
+    .lang-btn { background:none; border:none; font-family:inherit; font-size:14px; font-weight:500; letter-spacing:0.15em; color:var(--dust); cursor:pointer; padding:4px; }
+    .lang-btn.active { color:var(--paper); }
+    .lang-sep { color:var(--dust); opacity:0.4; }
+
+    .content { max-width:800px; margin:0 auto; padding:140px 40px 80px; }
+    .content h1 { font-family:'Cormorant Garamond',serif; font-size:48px; font-weight:300; color:var(--paper); margin-bottom:16px; }
+    .content .subtitle { font-size:14px; color:var(--dust); margin-bottom:48px; letter-spacing:0.1em; }
+    .content h2 { font-size:18px; font-weight:500; letter-spacing:0.15em; text-transform:uppercase; color:var(--accent); margin:48px 0 16px; }
+    .content p, .content li { font-size:16px; font-weight:300; line-height:2; color:var(--dust); margin-bottom:12px; }
+    .content ul, .content ol { padding-left:24px; }
+    .content strong { color:var(--paper); font-weight:400; }
+    .content a { color:var(--accent); text-decoration:none; }
+    .content a:hover { text-decoration:underline; }
+
+    .card { border:1px solid rgba(245,240,232,0.12); padding:28px 32px; margin-bottom:8px; }
+    .card dl { display:grid; grid-template-columns:max-content 1fr; gap:10px 28px; }
+    .card dt { font-size:13px; letter-spacing:0.15em; text-transform:uppercase; color:var(--dust); padding-top:3px; }
+    .card dd { font-size:17px; color:var(--paper); }
+    .card dd a { color:var(--accent); text-decoration:none; }
+
+    .prices { width:100%; border-collapse:collapse; margin:8px 0 12px; }
+    .prices th, .prices td { text-align:left; padding:12px 16px 12px 0; border-bottom:1px solid rgba(245,240,232,0.08); font-size:15px; font-weight:300; color:var(--dust); }
+    .prices th { font-size:12px; font-weight:500; letter-spacing:0.15em; text-transform:uppercase; }
+    .prices td:first-child { color:var(--paper); }
+
+    footer { border-top:1px solid rgba(245,240,232,0.06); padding:48px 40px; display:flex; justify-content:space-between; align-items:center; gap:24px; flex-wrap:wrap; }
+    .footer-logo { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:300; letter-spacing:0.15em; color:rgba(245,240,232,0.3); }
+    .footer-links { display:flex; gap:28px; }
+    .footer-links a { font-size:13px; letter-spacing:0.12em; color:rgba(245,240,232,0.4); text-decoration:none; }
+    .footer-links a:hover { color:var(--paper); }
+    .footer-copy { font-size:13px; letter-spacing:0.15em; color:rgba(245,240,232,0.2); }
+
+    [data-lang="en"] .ru, [data-lang="ru"] .en { display:none; }
+
+    @media (max-width:768px) {
+      nav { padding:20px 24px; }
+      .nav-logo { font-size:30px; }
+      .nav-right { gap:18px; }
+      .nav-back { display:none; } /* the logo already leads home */
+      .content { padding:120px 24px 60px; }
+      .content h1 { font-size:36px; }
+      .card { padding:22px 20px; }
+      .card dl { grid-template-columns:1fr; gap:2px; }
+      .card dd { margin-bottom:12px; }
+      footer { flex-direction:column; gap:16px; padding:40px 24px; text-align:center; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/" class="nav-logo" id="homeLink">Phenomenon</a>
+    <div class="nav-right">
+      <a href="/" class="nav-back" id="backLink"><span class="en">← Back</span><span class="ru">← Назад</span></a>
+      <div class="lang-toggle">
+        <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+        <span class="lang-sep">/</span>
+        <button class="lang-btn" id="btn-ru" onclick="setLang('ru')">RU</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ───────────── RU ───────────── -->
+  <div class="content ru">
+    <h1>Реквизиты и оферта</h1>
+    <p class="subtitle">Редакция от 5 декабря 2026 г.</p>
+
+    <h2 id="contacts">Продавец и контакты</h2>
+    <div class="card"><dl>
+      <dt>Продавец</dt><dd>Диланян Арменак</dd>
+      <dt>Статус</dt><dd>Самозанятый (плательщик налога на профессиональный доход)</dd>
+      <dt>ИНН</dt><dd>231715332152</dd>
+      <dt>Email</dt><dd><a href="mailto:info@phenomenonfilms.art">info@phenomenonfilms.art</a></dd>
+      <dt>Сайт</dt><dd>phenomenonfilms.art</dd>
+    </dl></div>
+    <p>По всем вопросам — оплата, доступ к фильму, возврат — пишите на email. Отвечаем в течение 3 рабочих дней.</p>
+
+    <h2>1. Что мы продаём</h2>
+    <p>На сайте продаётся <strong>доступ к онлайн-просмотру фильмов</strong> режиссёра Арменака Диланяна (цифровой контент). Фильмы смотрятся в браузере на сайте; файлы для скачивания не предоставляются. Есть два варианта:</p>
+    <ul>
+      <li><strong>Аренда</strong> — фильм можно смотреть сколько угодно раз в течение <strong><span class="rent-hours">48</span> часов</strong> с момента оплаты.</li>
+      <li><strong>Покупка</strong> — фильм остаётся в вашем аккаунте без ограничения по времени, пока работает сайт.</li>
+    </ul>
+    <p>Актуальные цены указаны на странице каждого фильма. Цены в рублях, НДС не облагается.</p>
+    <table class="prices" id="pricesRu"></table>
+
+    <h2>2. Как получить фильм после оплаты</h2>
+    <ol>
+      <li>Войдите на сайт по email: на почту придёт 6-значный код.</li>
+      <li>Откройте страницу фильма и выберите «Аренда» или «Покупка».</li>
+      <li>Оплатите на защищённой странице ЮKassa (банковская карта, СБП и другие способы, которые предлагает ЮKassa).</li>
+      <li>Сразу после подтверждения оплаты вы вернётесь на сайт, и на странице фильма появится кнопка «Смотреть». Все ваши фильмы также собраны в разделе «Мои фильмы».</li>
+    </ol>
+    <p>Доставки нет — доступ открывается автоматически, обычно в течение минуты. Чек формируется через приложение «Мой налог» и направляется на email, указанный при оплате.</p>
+    <p>Для просмотра нужен современный браузер (Chrome, Safari, Firefox, Edge, Яндекс Браузер) и стабильный интернет.</p>
+
+    <h2>3. Публичная оферта</h2>
+    <p>Этот раздел — публичная оферта (ст. 437 ГК РФ) Диланяна Арменака (далее — Продавец) любому лицу (далее — Покупатель) на предоставление доступа к онлайн-просмотру фильмов на сайте phenomenonfilms.art на условиях ниже.</p>
+    <p><strong>3.1. Акцепт.</strong> Оплата аренды или покупки фильма означает полное согласие Покупателя с условиями оферты. Договор считается заключённым с момента поступления оплаты.</p>
+    <p><strong>3.2. Предмет.</strong> Продавец предоставляет Покупателю доступ к просмотру выбранного фильма в его аккаунте на сайте: при аренде — на <span class="rent-hours">48</span> часов с момента оплаты, при покупке — без ограничения срока на время работы сайта.</p>
+    <p><strong>3.3. Цена и оплата.</strong> Цена указана на странице фильма в момент оплаты. Оплата принимается через платёжный сервис ЮKassa (ООО НКО «ЮМани»). Продавец не получает и не хранит данные банковских карт.</p>
+    <p><strong>3.4. Использование.</strong> Доступ предоставляется для личного некоммерческого просмотра. Запрещены запись, копирование, распространение и публичный показ фильмов, а также передача доступа к аккаунту третьим лицам. Права на фильмы принадлежат их правообладателям.</p>
+    <p><strong>3.5. Обязанности Продавца.</strong> Обеспечить доступ к фильму сразу после оплаты и на весь оплаченный срок; помогать с проблемами просмотра по email.</p>
+    <p><strong>3.6. Возврат денег.</strong> Если фильм не удаётся посмотреть по технической причине на стороне сайта и мы не можем это исправить, деньги возвращаются полностью. Также вернём деньги, если оплата прошла дважды или по ошибке, а фильм ещё не просматривался. Напишите на <a href="mailto:info@phenomenonfilms.art">info@phenomenonfilms.art</a>, указав email аккаунта, название фильма и дату оплаты. Возврат делается тем же способом, которым была оплата; срок зачисления зависит от банка (обычно до 10 рабочих дней). После возврата доступ к фильму закрывается.</p>
+    <p><strong>3.7. Ответственность.</strong> Продавец не отвечает за невозможность просмотра из-за неисправности устройства, браузера или интернет-соединения Покупателя. Споры решаются переговорами; срок ответа на претензию — 10 дней.</p>
+    <p><strong>3.8. Персональные данные</strong> обрабатываются в соответствии с <a href="/privacy" data-href="/privacy">Политикой конфиденциальности</a>.</p>
+    <p><strong>3.9. Изменения.</strong> Продавец может изменять оферту, публикуя новую редакцию на этой странице. К уже оплаченным заказам применяется редакция, действовавшая на момент оплаты.</p>
+  </div>
+
+  <!-- ───────────── EN ───────────── -->
+  <div class="content en">
+    <h1>Terms &amp; contacts</h1>
+    <p class="subtitle">Version of 5 December 2026. The Russian version is the legally binding one.</p>
+
+    <h2 id="contacts-en">Seller and contacts</h2>
+    <div class="card"><dl>
+      <dt>Seller</dt><dd>Armenak Dilanyan</dd>
+      <dt>Status</dt><dd>Self-employed (professional income tax payer, Russia)</dd>
+      <dt>Taxpayer ID (INN)</dt><dd>231715332152</dd>
+      <dt>Email</dt><dd><a href="mailto:info@phenomenonfilms.art">info@phenomenonfilms.art</a></dd>
+      <dt>Website</dt><dd>phenomenonfilms.art</dd>
+    </dl></div>
+    <p>For anything about payment, access or refunds, email us. We reply within 3 business days.</p>
+
+    <h2>1. What we sell</h2>
+    <p>The site sells <strong>access to watch films online</strong> by director Armenak Dilanyan (digital content). Films are streamed in the browser; no downloadable files are provided. Two options:</p>
+    <ul>
+      <li><strong>Rent</strong> — watch as many times as you like for <strong><span class="rent-hours">48</span> hours</strong> from payment.</li>
+      <li><strong>Buy</strong> — the film stays in your account with no time limit for as long as the site operates.</li>
+    </ul>
+    <p>Current prices are shown on each film's page, in Russian roubles, VAT not applicable.</p>
+    <table class="prices" id="pricesEn"></table>
+
+    <h2>2. How you get the film</h2>
+    <ol>
+      <li>Sign in with your email: you'll receive a 6-digit code.</li>
+      <li>Open the film's page and choose Rent or Buy.</li>
+      <li>Pay on the secure YooKassa page (bank card, SBP and other methods YooKassa offers).</li>
+      <li>Once the payment is confirmed you return to the site and a Watch button appears on the film's page. All your films are also listed under My films.</li>
+    </ol>
+    <p>There is no delivery: access opens automatically, usually within a minute. A receipt is issued via the “Moy Nalog” service and sent to the email used for payment.</p>
+    <p>You need an up-to-date browser and a stable internet connection.</p>
+
+    <h2>3. Terms of sale</h2>
+    <p><strong>Acceptance.</strong> Paying for a rental or purchase means you accept these terms; the agreement is concluded when the payment is received.</p>
+    <p><strong>Use.</strong> Access is for personal, non-commercial viewing. Recording, copying, distributing or publicly screening the films, and sharing your account, are not allowed.</p>
+    <p><strong>Payments</strong> are processed by YooKassa; we never receive or store card details.</p>
+    <p><strong>Refunds.</strong> If a film can't be watched because of a technical problem on our side that we can't fix, you get a full refund. We also refund duplicate or mistaken payments for films not yet watched. Email <a href="mailto:info@phenomenonfilms.art">info@phenomenonfilms.art</a> with your account email, the film and the payment date. Refunds go back to the original payment method (usually within 10 business days, depending on the bank); access to the film is then closed.</p>
+    <p><strong>Personal data</strong> is handled as described in the <a href="/privacy" data-href="/privacy">Privacy Policy</a>.</p>
+  </div>
+
+  <footer>
+    <span class="footer-logo">PHENOMENON</span>
+    <div class="footer-links">
+      <a href="/legal" data-href="/legal"><span class="en">Terms &amp; contacts</span><span class="ru">Оферта и реквизиты</span></a>
+      <a href="/privacy" data-href="/privacy"><span class="en">Privacy Policy</span><span class="ru">Политика конфиденциальности</span></a>
+    </div>
+    <span class="footer-copy">© <span class="year">2026</span> PHENOMENON FILMS</span>
+  </footer>
+
+  <script>
+    const urlLang = new URLSearchParams(location.search).get('lang');
+    let lang = (urlLang === 'ru' || urlLang === 'en') ? urlLang : (localStorage.getItem('lang') || 'en');
+    const withLang = path => lang === 'ru' ? path + '?lang=ru' : path;
+
+    function setLang(l) {
+      lang = l;
+      localStorage.setItem('lang', l);
+      document.documentElement.lang = l;
+      document.documentElement.dataset.lang = l;
+      document.getElementById('btn-en').classList.toggle('active', l === 'en');
+      document.getElementById('btn-ru').classList.toggle('active', l === 'ru');
+      document.querySelectorAll('[data-href]').forEach(el => { el.href = withLang(el.dataset.href); });
+      document.getElementById('homeLink').href = withLang('/');
+      document.getElementById('backLink').href = withLang('/');
+      document.title = (l === 'ru' ? 'Реквизиты и оферта' : 'Terms & contacts') + ' — Phenomenon Films';
+      const url = new URL(location.href);
+      if (l === 'ru') url.searchParams.set('lang', 'ru'); else url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+
+    // Prices and rental length come from the server (src/data/films.ts), same as the checkout.
+    fetch('/api/films').then(r => r.ok ? r.json() : []).then(films => {
+      if (!films.length) return;
+      document.querySelectorAll('.rent-hours').forEach(el => { el.textContent = films[0].rentHours; });
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const table = (ru) => `<tr><th>${ru ? 'Фильм' : 'Film'}</th><th>${ru ? 'Аренда' : 'Rent'}</th><th>${ru ? 'Покупка' : 'Buy'}</th></tr>` +
+        films.map(f => `<tr><td>${esc(ru ? f.titleRu : f.title)}</td><td>${f.rentPriceRub} ₽ / ${f.rentHours} ${ru ? 'ч' : 'h'}</td><td>${f.buyPriceRub} ₽</td></tr>`).join('');
+      document.getElementById('pricesRu').innerHTML = table(true);
+      document.getElementById('pricesEn').innerHTML = table(false);
+    }).catch(() => {});
+
+    document.querySelectorAll('.year').forEach(el => { el.textContent = new Date().getFullYear(); });
+    setLang(lang);
+  </script>
+</body>
+</html>

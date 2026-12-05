@@ -8,7 +8,7 @@ import authRoutes from './auth/routes';
 import purchaseRoutes from './purchases/routes';
 import videoRoutes from './video/routes';
 import paymentRoutes from './payments/routes';
-import { renderPage, homeMeta, filmMeta, privacyMeta, robotsTxt, sitemapXml } from './seo';
+import { renderPage, homeMeta, filmMeta, privacyMeta, legalMeta, libraryMeta, robotsTxt, sitemapXml } from './seo';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -31,6 +31,15 @@ app.get('/', (req: Request, res: Response) => {
 
 app.get('/privacy', (req: Request, res: Response) => {
   res.type('html').send(renderPage('privacy', req, privacyMeta(req)));
+});
+
+app.get('/legal', (req: Request, res: Response) => {
+  res.type('html').send(renderPage('legal', req, legalMeta(req)));
+});
+
+// Personal page; the page itself asks the user to sign in if needed.
+app.get('/library', (req: Request, res: Response) => {
+  res.type('html').send(renderPage('library', req, libraryMeta(req)));
 });
 
 app.get('/film/:slug', (req: Request, res: Response) => {

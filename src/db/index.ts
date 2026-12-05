@@ -1,7 +1,14 @@
-import { Pool } from 'pg';
+import { Pool, types, defaults } from 'pg';
+
+// Columns are TIMESTAMP (no time zone) and hold UTC. Read and write them as UTC
+// whatever the machine's time zone is — otherwise rental end times and code
+// expiry shift by the local UTC offset (e.g. 3 hours on a computer set to Moscow).
+types.setTypeParser(types.builtins.TIMESTAMP, (s: string) => new Date(s.replace(' ', 'T') + 'Z'));
+defaults.parseInputDatesAsUTC = true;
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL || 'postgres://armenak:armenak@localhost:5432/armenak_films',
+  options: '-c timezone=UTC', // NOW() in UTC too
 });
 
 // Auto-create tables on startup

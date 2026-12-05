@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My films — Phenomenon Films</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --accent: #e8c97a; --ink: #080808; --paper: #f5f0e8; --dust: #9a9080; }
+    body { background: var(--ink); color: var(--paper); font-family: 'Montserrat', sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+
+    nav { position:fixed; top:0; left:0; right:0; z-index:100; padding:28px 40px; display:flex; justify-content:space-between; align-items:center; background:linear-gradient(to bottom, rgba(8,8,8,0.95) 0%, rgba(8,8,8,0.6) 70%, transparent 100%); }
+    .nav-logo { font-family:'Cormorant Garamond',serif; font-size:42px; font-weight:300; letter-spacing:0.12em; color:var(--paper); text-decoration:none; }
+    .nav-right { display:flex; align-items:center; gap:28px; }
+    .nav-link { font-size:14px; font-weight:500; letter-spacing:0.22em; text-transform:uppercase; color:var(--dust); text-decoration:none; transition:color 0.3s; }
+    .nav-link:hover { color:var(--paper); }
+    .lang-toggle { display:flex; gap:8px; align-items:center; }
+    .lang-btn { background:none; border:none; font-family:inherit; font-size:14px; font-weight:500; letter-spacing:0.15em; color:var(--dust); cursor:pointer; padding:4px; }
+    .lang-btn.active { color:var(--paper); }
+    .lang-sep { color:var(--dust); opacity:0.4; }
+
+    main { flex:1; width:100%; max-width:1200px; margin:0 auto; padding:150px 40px 80px; }
+    .page-label { font-size:13px; font-weight:500; letter-spacing:0.3em; text-transform:uppercase; color:var(--accent); margin-bottom:16px; }
+    h1 { font-family:'Cormorant Garamond',serif; font-size:64px; font-weight:300; line-height:1.05; margin-bottom:12px; }
+    .account { font-size:15px; color:var(--dust); margin-bottom:56px; display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; }
+    .link-btn { background:none; border:none; padding:0; font:inherit; font-size:13px; font-weight:500; letter-spacing:0.2em; text-transform:uppercase; color:var(--dust); cursor:pointer; text-decoration:underline; text-underline-offset:4px; text-decoration-color:rgba(154,144,128,0.4); }
+    .link-btn:hover { color:var(--paper); }
+
+    .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:32px; }
+    .card { display:flex; flex-direction:column; text-decoration:none; color:inherit; }
+    .card-poster { position:relative; aspect-ratio:2/3; background:#151515 center/cover no-repeat; overflow:hidden; }
+    .card-poster::after { content:''; position:absolute; inset:0; background:linear-gradient(to top, rgba(8,8,8,0.85) 0%, transparent 45%); }
+    .card:hover .card-poster { filter:brightness(1.08); }
+    .badge { position:absolute; top:16px; left:16px; z-index:1; font-size:12px; font-weight:500; letter-spacing:0.18em; text-transform:uppercase; padding:6px 10px; background:rgba(8,8,8,0.75); border:1px solid rgba(232,201,122,0.5); color:var(--accent); }
+    .badge.rent { border-color:rgba(245,240,232,0.3); color:var(--paper); }
+    .card-body { padding:20px 0 0; }
+    .card-title { font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:400; line-height:1.1; margin-bottom:6px; }
+    .card-meta { font-size:13px; letter-spacing:0.12em; color:var(--dust); margin-bottom:14px; }
+    .card-status { font-size:14px; color:var(--paper); margin-bottom:18px; min-height:20px; }
+    .card-status.soon { color:var(--accent); }
+    .watch { display:inline-flex; align-items:center; gap:12px; font-size:13px; font-weight:500; letter-spacing:0.22em; text-transform:uppercase; color:var(--ink); background:var(--paper); padding:14px 22px; transition:background 0.3s; }
+    .card:hover .watch { background:var(--accent); }
+    .watch.ghost { background:none; color:var(--paper); border:1px solid rgba(245,240,232,0.3); }
+    .card:hover .watch.ghost { background:none; border-color:var(--accent); color:var(--accent); }
+
+    .section-title { font-size:13px; font-weight:500; letter-spacing:0.3em; text-transform:uppercase; color:var(--dust); margin:88px 0 28px; padding-top:40px; border-top:1px solid rgba(245,240,232,0.08); }
+
+    .state { max-width:520px; }
+    .state p { font-size:17px; font-weight:300; line-height:1.8; color:var(--dust); margin-bottom:32px; }
+    .primary { display:inline-block; font-family:inherit; font-size:14px; font-weight:500; letter-spacing:0.22em; text-transform:uppercase; color:var(--ink); background:var(--paper); border:none; padding:18px 28px; cursor:pointer; text-decoration:none; transition:background 0.3s; }
+    .primary:hover { background:var(--accent); }
+    .muted { color:var(--dust); font-size:15px; }
+
+    footer { border-top:1px solid rgba(245,240,232,0.06); padding:48px 40px; display:flex; justify-content:space-between; align-items:center; gap:24px; flex-wrap:wrap; }
+    .footer-logo { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:300; letter-spacing:0.15em; color:rgba(245,240,232,0.3); }
+    .footer-links { display:flex; gap:28px; }
+    .footer-links a { font-size:13px; letter-spacing:0.12em; color:rgba(245,240,232,0.4); text-decoration:none; }
+    .footer-links a:hover { color:var(--paper); }
+    .footer-copy { font-size:13px; letter-spacing:0.15em; color:rgba(245,240,232,0.2); }
+
+    @media (max-width:768px) {
+      nav { padding:20px 24px; }
+      .nav-logo { font-size:30px; }
+      .nav-right { gap:18px; }
+      .nav-link { display:none; }
+      main { padding:120px 24px 60px; }
+      h1 { font-size:44px; }
+      .account { margin-bottom:40px; }
+      .grid { grid-template-columns:1fr 1fr; gap:20px; }
+      .card-title { font-size:24px; }
+      .card-meta { font-size:12px; }
+      .card-status { font-size:13px; }
+      .watch { padding:12px 14px; font-size:12px; letter-spacing:0.16em; }
+      .badge { top:10px; left:10px; font-size:10px; padding:5px 8px; }
+      .section-title { margin-top:64px; }
+      footer { flex-direction:column; text-align:center; padding:40px 24px; }
+    }
+    @media (max-width:360px) {
+      .grid { gap:14px; }
+      .card-title { font-size:21px; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/" class="nav-logo" id="homeLink">Phenomenon</a>
+    <div class="nav-right">
+      <a href="/#films" class="nav-link" id="filmsLink" data-en="Films" data-ru="Фильмы">Films</a>
+      <div class="lang-toggle">
+        <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+        <span class="lang-sep">/</span>
+        <button class="lang-btn" id="btn-ru" onclick="setLang('ru')">RU</button>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <p class="page-label" data-en="Library" data-ru="Библиотека">Library</p>
+    <h1 data-en="My films" data-ru="Мои фильмы">My films</h1>
+    <div id="root"><p class="muted" data-en="Loading…" data-ru="Загрузка…">Loading…</p></div>
+  </main>
+
+  <footer>
+    <span class="footer-logo">PHENOMENON</span>
+    <div class="footer-links">
+      <a href="/legal" data-href="/legal" data-en="Terms &amp; contacts" data-ru="Оферта и реквизиты">Terms &amp; contacts</a>
+      <a href="/privacy" data-href="/privacy" data-en="Privacy Policy" data-ru="Политика конфиденциальности">Privacy Policy</a>
+    </div>
+    <span class="footer-copy">© <span class="year">2026</span> PHENOMENON FILMS</span>
+  </footer>
+
+  <script>
+    const urlLang = new URLSearchParams(location.search).get('lang');
+    let lang = (urlLang === 'ru' || urlLang === 'en') ? urlLang : (localStorage.getItem('lang') || 'en');
+    const T = {
+      en: {
+        signedInAs: 'Signed in as', signOut: 'Sign out', watch: 'Watch', details: 'Rent or buy',
+        owned: 'Yours', rented: 'Rental', forever: 'Yours to keep — watch any time',
+        left: 'Rental: {t} left', ends: 'until {d}', expired: 'Rental has ended',
+        noFilmsTitle: 'No films yet', noFilms: 'Films you buy or rent will appear here. A rental stays open for {h} hours from payment.',
+        browse: 'Browse films', other: 'Other films', from: 'from {p} ₽',
+        signInText: 'Sign in with the email you used for payment to see the films you bought or rented.',
+        signIn: 'Sign in', error: 'Could not load your films. Refresh the page or try again later.',
+        min: 'min', d: 'd', h: 'h', m: 'min',
+      },
+      ru: {
+        signedInAs: 'Вы вошли как', signOut: 'Выйти', watch: 'Смотреть', details: 'Арендовать или купить',
+        owned: 'Куплен', rented: 'Аренда', forever: 'Куплен навсегда — смотрите когда угодно',
+        left: 'Аренда: осталось {t}', ends: 'до {d}', expired: 'Аренда закончилась',
+        noFilmsTitle: 'Пока пусто', noFilms: 'Здесь появятся фильмы, которые вы купите или возьмёте в аренду. Аренда действует {h} часов с момента оплаты.',
+        browse: 'Смотреть фильмы', other: 'Другие фильмы', from: 'от {p} ₽',
+        signInText: 'Войдите по email, который указывали при оплате, — здесь появятся купленные и арендованные фильмы.',
+        signIn: 'Войти', error: 'Не удалось загрузить ваши фильмы. Обновите страницу или попробуйте позже.',
+        min: 'мин', d: 'д', h: 'ч', m: 'мин',
+      },
+    };
+    const t = (key, vars = {}) => T[lang][key].replace(/\{(\w+)\}/g, (_, k) => vars[k]);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const withLang = path => lang === 'ru' ? path + (path.includes('?') ? '&' : '?') + 'lang=ru' : path;
+
+    let user = null, films = [], library = [], loadError = false;
+
+    function setLang(l) {
+      lang = l;
+      localStorage.setItem('lang', l);
+      document.documentElement.lang = l;
+      document.documentElement.dataset.lang = l;
+      document.getElementById('btn-en').classList.toggle('active', l === 'en');
+      document.getElementById('btn-ru').classList.toggle('active', l === 'ru');
+      document.querySelectorAll('[data-en]').forEach(el => { el.textContent = el.dataset[l]; });
+      document.querySelectorAll('[data-href]').forEach(el => { el.href = withLang(el.dataset.href); });
+      document.getElementById('homeLink').href = withLang('/');
+      document.getElementById('filmsLink').href = withLang('/') + '#films';
+      document.title = (l === 'ru' ? 'Мои фильмы' : 'My films') + ' — Phenomenon Films';
+      const url = new URL(location.href);
+      if (l === 'ru') url.searchParams.set('lang', 'ru'); else url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+      render();
+    }
+
+    // One entry per film: a purchase beats a rental, otherwise the rental that ends last.
+    function ownedFilms() {
+      const bySlug = new Map();
+      for (const p of library) {
+        const prev = bySlug.get(p.film_slug);
+        if (!prev || p.type === 'buy' || (prev.type !== 'buy' && new Date(p.expires_at) > new Date(prev.expires_at))) {
+          bySlug.set(p.film_slug, p);
+        }
+      }
+      return [...bySlug.values()]
+        .map(p => ({ access: p, film: films.find(f => f.slug === p.film_slug) }))
+        .filter(x => x.film);
+    }
+
+    function timeLeft(ms) {
+      const mins = Math.max(1, Math.round(ms / 60000));
+      const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+      if (d) return `${d} ${t('d')} ${h} ${t('h')}`;
+      if (h) return `${h} ${t('h')} ${m} ${t('m')}`;
+      return `${m} ${t('m')}`;
+    }
+
+    function statusHtml(access) {
+      if (access.type === 'buy') return `<p class="card-status">${t('forever')}</p>`;
+      const end = new Date(access.expires_at);
+      const ms = end - Date.now();
+      if (ms <= 0) return `<p class="card-status">${t('expired')}</p>`;
+      const date = end.toLocaleString(lang === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+      return `<p class="card-status${ms < 6 * 3600e3 ? ' soon' : ''}">${t('left', { t: timeLeft(ms) })} · ${t('ends', { d: date })}</p>`;
+    }
+
+    function cardHtml(film, access) {
+      const title = lang === 'ru' ? film.titleRu : film.title;
+      const genre = lang === 'ru' ? film.genreRu : film.genre;
+      const active = access && (access.type === 'buy' || new Date(access.expires_at) > Date.now());
+      const badge = access ? `<span class="badge${access.type === 'buy' ? '' : ' rent'}">${access.type === 'buy' ? t('owned') : t('rented')}</span>` : '';
+      return `<a class="card" href="${esc(withLang('/film/' + film.slug))}">
+        <div class="card-poster" style="background-image:url('${esc(film.poster)}')">${badge}</div>
+        <div class="card-body">
+          <h2 class="card-title">${esc(title)}</h2>
+          <p class="card-meta">${esc(genre)} · ${film.year} · ${film.duration} ${t('min')}</p>
+          ${access ? statusHtml(access) : `<p class="card-status">${t('from', { p: Math.min(film.rentPriceRub, film.buyPriceRub) })}</p>`}
+          <span class="watch${active ? '' : ' ghost'}">${active ? t('watch') + ' →' : t('details')}</span>
+        </div>
+      </a>`;
+    }
+
+    function render() {
+      const root = document.getElementById('root');
+      if (loadError) { root.innerHTML = `<div class="state"><p>${t('error')}</p></div>`; return; }
+      if (user === null) return; // still loading
+      if (!user) {
+        root.innerHTML = `<div class="state"><p>${t('signInText')}</p>
+          <a class="primary" href="${esc(withLang('/?signin=1&next=' + encodeURIComponent(withLang('/library'))))}">${t('signIn')}</a></div>`;
+        return;
+      }
+      const owned = ownedFilms();
+      const rest = films.filter(f => !owned.some(o => o.film.slug === f.slug));
+      const rentHours = films[0]?.rentHours ?? 48;
+      root.innerHTML = `
+        <div class="account"><span>${t('signedInAs')} ${esc(user.email)}</span>
+          <button class="link-btn" onclick="signOut()">${t('signOut')}</button></div>
+        ${owned.length
+          ? `<div class="grid">${owned.map(o => cardHtml(o.film, o.access)).join('')}</div>`
+          : `<div class="state"><p><strong style="color:var(--paper);font-weight:400">${t('noFilmsTitle')}.</strong> ${t('noFilms', { h: rentHours })}</p>
+              <a class="primary" href="${esc(withLang('/') + '#films')}">${t('browse')}</a></div>`}
+        ${owned.length && rest.length
+          ? `<p class="section-title">${t('other')}</p><div class="grid">${rest.map(f => cardHtml(f, null)).join('')}</div>`
+          : ''}`;
+    }
+
+    async function signOut() {
+      await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+      location.href = withLang('/');
+    }
+
+    async function load() {
+      try {
+        const [me, filmsRes] = await Promise.all([fetch('/api/auth/me'), fetch('/api/films')]);
+        films = await filmsRes.json();
+        user = (await me.json()).user || false;
+        if (user) {
+          const lib = await fetch('/api/purchase/library');
+          if (lib.status === 401) user = false;
+          else if (!lib.ok) throw new Error();
+          else library = (await lib.json()).purchases;
+        }
+      } catch {
+        loadError = true;
+      }
+      render();
+    }
+
+    document.querySelectorAll('.year').forEach(el => { el.textContent = new Date().getFullYear(); });
+    setLang(lang);
+    load();
+    setInterval(render, 60000); // keep "time left" current
+  </script>
+</body>
+</html>

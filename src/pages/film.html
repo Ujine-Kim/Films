@@ -409,6 +409,10 @@
       .hero-player .player-controls { opacity:1; pointer-events:auto; }
       .hero-player .hero-player-close { opacity:0.85; }
     }
+
+    .footer-links { display:flex; gap:28px; flex-wrap:wrap; justify-content:center; }
+    .footer-links a { font-size:13px; letter-spacing:0.12em; color:rgba(245,240,232,0.4); text-decoration:none; transition:color 0.3s; }
+    .footer-links a:hover { color:var(--paper); }
   </style>
 </head>
 <body>
@@ -445,7 +449,7 @@
       <a href="/" data-en="← Back" data-ru="← Назад">← Back</a>
     </div>
     <div class="mobile-drawer-section">
-      <button id="mobileAuthBtn" onclick="openAuth(); closeMobileMenu();" data-en="Sign in" data-ru="Войти">Sign in</button>
+      <button id="mobileAuthBtn" data-en="Sign in" data-ru="Войти">Sign in</button>
     </div>
     <div class="mobile-drawer-section mobile-drawer-lang">
       <button class="active" id="mobile-btn-en" onclick="setLang('en')">EN</button>
@@ -531,9 +535,12 @@
   <div class="toast" id="toast"></div>
 
   <footer>
-    <span class="footer-logo">Phenomenon</span>
-    <a href="/privacy" style="font-size:13px; letter-spacing:0.15em; color:rgba(245,240,232,0.25); text-decoration:none; transition:color 0.3s;" onmouseover="this.style.color='var(--paper)'" onmouseout="this.style.color='rgba(245,240,232,0.25)'" id="privacyLink">Privacy Policy</a>
-    <span class="footer-copy" id="footerCopy">© 2025 Phenomenon. All rights reserved.</span>
+    <span class="footer-logo">PHENOMENON</span>
+    <div class="footer-links">
+      <a href="/legal" data-page="/legal" data-en="Terms &amp; contacts" data-ru="Оферта и реквизиты">Terms &amp; contacts</a>
+      <a href="/privacy" data-page="/privacy" data-en="Privacy Policy" data-ru="Политика конфиденциальности">Privacy Policy</a>
+    </div>
+    <span class="footer-copy">© <span class="year">2026</span> PHENOMENON FILMS</span>
   </footer>
 
   <script>
@@ -889,8 +896,6 @@
       // Bonus materials — only if purchased
       renderBonus();
 
-      document.getElementById('footerCopy').textContent =
-        isRu ? '© 2025 Phenomenon. Все права защищены.' : '© 2025 Phenomenon. All rights reserved.';
 
       observeReveal();
     }
@@ -979,17 +984,30 @@
     }
 
     function updateAuthUI() {
-      const btn = document.getElementById('authBtn');
-      if (currentUser) {
-        btn.textContent = currentUser.email;
-        btn.classList.add('nav-user-email');
-        btn.onclick = showUserMenu;
-      } else {
-        const isRu = currentLang === 'ru';
-        btn.textContent = isRu ? 'Войти' : 'Sign in';
+      // Signed in: the button leads to "My films" (sign-out lives there).
+      // Labels go into data-en/data-ru so setLang() keeps them.
+      for (const id of ['authBtn', 'mobileAuthBtn']) {
+        const btn = document.getElementById(id);
+        if (!btn) continue;
+        btn.dataset.en = currentUser ? 'My films' : 'Sign in';
+        btn.dataset.ru = currentUser ? 'Мои фильмы' : 'Войти';
+        btn.textContent = currentLang === 'ru' ? btn.dataset.ru : btn.dataset.en;
         btn.classList.remove('nav-user-email');
-        btn.onclick = openAuth;
+        btn.onclick = currentUser
+          ? goToLibrary
+          : (id === 'mobileAuthBtn' ? () => { openAuth(); closeMobileMenu(); } : openAuth);
       }
+    }
+
+    function syncFooter() {
+      document.querySelectorAll('[data-page]').forEach(a => {
+        a.href = a.dataset.page + (currentLang === 'ru' ? '?lang=ru' : '');
+      });
+      document.querySelectorAll('.year').forEach(el => { el.textContent = new Date().getFullYear(); });
+    }
+
+    function goToLibrary() {
+      location.href = '/library' + (currentLang === 'ru' ? '?lang=ru' : '');
     }
 
     function updateAccessUI() {
@@ -1103,15 +1121,6 @@
       btn.disabled = false;
     }
 
-    function showUserMenu() {
-      if (confirm(currentLang === 'ru' ? 'Выйти из аккаунта?' : 'Sign out?')) {
-        fetch('/api/auth/logout', { method: 'POST' });
-        currentUser = null;
-        userAccess = null;
-        updateAuthUI();
-        renderBelow();
-      }
-    }
 
     // ── Video player (inline in hero) ──
     const _player = document.getElementById('heroPlayer');
@@ -1355,6 +1364,8 @@
       updateHeroContent(true);
       updateDots();
       renderBelow();
+      updateAuthUI();
+      syncFooter();
     }
 
     // Custom cursor
@@ -1414,21 +1425,6 @@
       }, { passive: true });
     })();
 
-    // Sync mobile auth button
-    const _origUpdateAuthUI = updateAuthUI;
-    updateAuthUI = function() {
-      _origUpdateAuthUI();
-      const mBtn = document.getElementById('mobileAuthBtn');
-      if (mBtn) {
-        if (currentUser) {
-          mBtn.textContent = currentUser.email;
-          mBtn.onclick = () => { showUserMenu(); closeMobileMenu(); };
-        } else {
-          mBtn.textContent = currentLang === 'ru' ? 'Войти' : 'Sign in';
-          mBtn.onclick = () => { openAuth(); closeMobileMenu(); };
-        }
-      }
-    };
 
     // Init
     initHeroSlides();
