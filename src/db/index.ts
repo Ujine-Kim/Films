@@ -47,6 +47,10 @@ export async function initDB() {
   console.log('Database tables ready');
 }
 
+export async function pingDB() {
+  await pool.query('SELECT 1');
+}
+
 export async function findOrCreateUser(email: string) {
   const { rows } = await pool.query(
     `INSERT INTO users (email) VALUES ($1)

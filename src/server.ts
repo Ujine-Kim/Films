@@ -3,7 +3,7 @@ import path from 'path';
 import cookieParser from 'cookie-parser';
 import { films, director } from './data/films';
 import { authMiddleware } from './auth/middleware';
-import { initDB } from './db';
+import { initDB, pingDB } from './db';
 import authRoutes from './auth/routes';
 import purchaseRoutes from './purchases/routes';
 import videoRoutes from './video/routes';
@@ -55,6 +55,22 @@ app.get('/api/films/:slug', (req: Request, res: Response) => {
 
 app.get('/api/director', (_req: Request, res: Response) => {
   res.json(director);
+});
+
+// Used by scripts/release.sh after each deploy: 200 only if the app and the DB are up.
+app.get('/api/health', async (_req: Request, res: Response) => {
+  try {
+    await pingDB();
+    res.json({ ok: true });
+  } catch {
+    res.status(503).json({ ok: false, error: 'database unavailable' });
+  }
+});
+
+// Safety net: Express 4 doesn't catch rejected promises from async handlers.
+// Log them instead of letting Node kill the process (and every open video stream).
+process.on('unhandledRejection', reason => {
+  console.error('Unhandled promise rejection:', reason);
 });
 
 // Start

@@ -1,22 +1,50 @@
-name: Deploy to VPS
+name: Check and deploy
 
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
 
 jobs:
-  deploy:
+  # Runs on every pull request and every push to main.
+  check:
     runs-on: ubuntu-latest
     steps:
-      - name: Deploy via SSH
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Tests
+        run: npm test
+      - name: Docker image builds
+        run: docker build -t films-ci .
+
+  # Only after checks pass, only for pushes to main.
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Deploy via SSH (auto-rollback if the site doesn't come up)
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.SERVER_IP }}
           username: root
           key: ${{ secrets.SSH_KEY }}
+          command_timeout: 15m
           script: |
+            set -e
             cd /opt/armenak-films
-            git fetch origin main
-            git reset --hard origin/main
-            docker compose up -d --build
-            echo "Deploy complete!"
+            git fetch -q origin
+            # Run the release script from the commit being deployed
+            # (the copy on the server may be older or missing).
+            git show ${{ github.sha }}:scripts/release.sh > /tmp/armenak-release.sh
+            bash /tmp/armenak-release.sh ${{ github.sha }}

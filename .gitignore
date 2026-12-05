@@ -4,3 +4,4 @@ dist
 data.db
 videos/*.mov
 videos/*.mp4
+.release/

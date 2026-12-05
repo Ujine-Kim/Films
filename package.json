@@ -6,7 +6,9 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/server.js",
-    "dev": "ts-node src/server.ts"
+    "dev": "ts-node src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "ts-node src/video/range.test.ts"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",
